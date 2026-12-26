@@ -2,219 +2,978 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Muse" />
-  <meta name="theme-color" content="#0b0d12" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#0b0c12" />
+  <link rel="icon" href="./logo.png" type="image/png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <title>Muse</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #141720;
-      --surface: #1b1f2b;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f5fa;
-      --muted: #8b92a5;
-      --accent: #7b96ff;
-      --idea: #58a6ff;
-      --quote: #f6b347;
+      --bg: #0b0c12;
+      --bg-elevated: rgba(21, 22, 32, 0.86);
+      --card: rgba(24, 25, 36, 0.9);
+      --surface: rgba(34, 36, 52, 0.85);
+      --surface-hover: rgba(45, 48, 68, 0.95);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --text-soft: #d2d4df;
+      --muted: #8a8ea3;
+      --accent: #7e6bc4;
+      --accent-bright: #9b89e2;
+      --accent-soft: rgba(126, 107, 196, 0.18);
+      --gold: #f5d76e;
+      --idea: #64a8ff;
+      --quote: #f5c35b;
       --plot: #b589ff;
       --name: #ff85b3;
-      --world: #42d9c8;
+      --world: #45d9c8;
       --char: #ff9472;
-      --danger: #ff5f57;
+      --ok: #5eead4;
+      --warn: #fcd34d;
+      --danger: #ff5a5f;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color-scheme: dark;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(680px 360px at 50% -120px, rgba(110, 91, 178, 0.24), transparent 70%),
+        var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 64px;
+      min-height: 100dvh;
+      padding-bottom: calc(116px + var(--safe-bottom));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 20px;
+
+    /* Sticky Apple-style translucent header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: var(--safe-top);
+      background: rgba(11, 12, 18, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; }
-    .brand span { font-size: 21px; font-weight: 600; letter-spacing: -0.3px; }
-    .hdr-right { display: flex; align-items: center; gap: 8px; }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(110, 91, 178, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      object-fit: cover;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .icon-circle {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--card); color: var(--muted);
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-circle:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .icon-circle:active {
+      transform: scale(0.93);
+    }
+
+    .icon-circle.ok {
+      color: var(--ok);
+      border-color: rgba(94, 234, 212, 0.25);
+    }
+
+    .icon-circle.warn {
+      color: var(--warn);
+      border-color: rgba(252, 211, 77, 0.28);
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 18px 20px;
+    }
+
+    /* Composer Card */
+    .composer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 16px 16px 14px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: rgba(155, 137, 226, 0.42);
+      box-shadow: 0 12px 34px rgba(110, 91, 178, 0.16);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.62;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: #63687e;
+    }
+
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .mini-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mini-input:focus {
+      border-color: var(--accent-bright);
+      background: rgba(38, 40, 58, 0.96);
+    }
+
+    .composer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pills {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 0;
+    }
+
+    .pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
-    .icon-circle:hover { color: var(--text); border-color: rgba(255,255,255,0.22); }
-    .icon-circle.ok { color: #6ee7b7; }
-    .icon-circle.warn { color: #fcd34d; }
-    .icon-circle.recording {
-      background: rgba(255, 95, 87, 0.18); border-color: var(--danger); color: var(--danger);
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(255,95,87,0.4); }
-      70% { box-shadow: 0 0 0 9px rgba(255,95,87,0); }
-      100% { box-shadow: 0 0 0 0 rgba(255,95,87,0); }
+
+    .pill:hover {
+      color: var(--text-soft);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .spark {
-      display: none; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
-      font-size: 13px; margin-bottom: 14px;
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: rgba(155, 137, 226, 0.42);
+      color: #e9e3ff;
+      font-weight: 500;
     }
-    .spark.show { display: flex; }
 
-    .composer {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; margin-bottom: 18px;
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    textarea {
-      width: 100%; min-height: 76px; background: transparent; border: none; color: var(--text);
-      font-size: 15px; line-height: 1.6; font-family: inherit; resize: none; outline: none;
+
+    .auto-hint {
+      font-size: 12px;
+      color: var(--accent-bright);
+      white-space: nowrap;
     }
-    textarea::placeholder, input::placeholder { color: #5f667a; }
-    .meta-inputs { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
-    .mini-input {
-      flex: 1; min-width: 120px; background: var(--surface); border: 1px solid var(--border);
-      color: var(--text); border-radius: 12px; padding: 8px 12px; font-size: 13px; outline: none;
+
+    .ghost-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .mini-input:focus { border-color: var(--accent); }
-    .composer-bar {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      padding-top: 10px; border-top: 1px solid var(--border);
+
+    .ghost-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
     }
-    .pills { display: flex; gap: 4px; flex-wrap: wrap; }
-    .pill {
-      padding: 5px 10px; border-radius: 999px; border: none; background: transparent;
-      color: var(--muted); font-size: 12px; cursor: pointer;
+
+    .ghost-btn:active {
+      transform: scale(0.95);
     }
-    .pill.active { background: var(--text); color: var(--bg); font-weight: 500; }
-    .actions { display: flex; align-items: center; gap: 8px; }
+
     .save-btn {
-      height: 36px; padding: 0 16px; border-radius: 999px; border: none;
-      background: var(--accent); color: #fff; font-weight: 600; font-size: 13px;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #8b78d6 0%, #6d59b8 100%);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(110, 91, 178, 0.36);
+      transition: transform 0.14s ease, filter 0.15s ease;
     }
-    .ocr-msg { font-size: 12px; color: var(--accent); margin-top: 8px; display: none; }
 
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .save-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .save-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ocr-msg {
+      font-size: 12.5px;
+      color: var(--gold);
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 215, 110, 0.1);
+      border: 1px solid rgba(245, 215, 110, 0.2);
+      display: none;
+    }
+
+    /* Category Tabs & Filters */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
     .tab {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
-    .tab.active { background: var(--text); color: var(--bg); border-color: transparent; font-weight: 500; }
 
-    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .tab:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
     .search {
-      flex: 1; min-width: 170px; background: var(--card); border: 1px solid var(--border);
-      color: var(--text); border-radius: 999px; padding: 8px 14px; font-size: 13px; outline: none;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 14px 9px 36px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
+
+    .search:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     select {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      border-radius: 999px; padding: 7px 12px; font-size: 12px; outline: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
     }
+
     .seg {
-      display: inline-flex; background: var(--card); border: 1px solid var(--border);
-      border-radius: 999px; padding: 2px;
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
     }
+
     .seg button {
-      border: none; background: transparent; color: var(--muted); padding: 5px 11px;
-      border-radius: 999px; font-size: 12px; cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .seg button.active { background: var(--surface); color: var(--text); font-weight: 500; }
 
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .tags::-webkit-scrollbar {
+      display: none;
+    }
+
     .tag {
-      font-size: 12px; color: var(--muted); cursor: pointer; padding: 2px 8px; border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .tag.active { background: var(--accent); color: #fff; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
-    .col { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .col-hd { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; padding: 2px 4px; color: var(--muted); }
+    .tag:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .tag.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* Cards & Views */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .col {
+      background: rgba(22, 24, 34, 0.65);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-hd {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 6px;
+      color: var(--muted);
+    }
 
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; display: flex; flex-direction: column; gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .card-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-    .card-body { font-size: 14px; line-height: 1.62; white-space: pre-wrap; word-break: break-word; }
-    .card-ft {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
-    }
-    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-    .ctag { background: var(--surface); padding: 2px 8px; border-radius: 999px; cursor: pointer; }
-    .icon-sm { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 3px 5px; font-size: 13px; }
-    .icon-sm:hover { color: var(--text); }
-    .icon-sm.pinned { color: var(--accent); }
-    .empty { text-align: center; padding: 48px 12px; color: var(--muted); font-size: 13px; }
 
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+
+    .card-cat {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-ft {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .ctag {
+      background: var(--surface);
+      color: var(--text-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .icon-sm {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    .icon-sm:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .icon-sm.pinned {
+      color: var(--gold);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 52px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Signature Apple-Style Bottom Floating Dock with Large Camera & Mic Primary Buttons */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      padding: 10px 16px calc(14px + var(--safe-bottom));
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(11, 12, 18, 0.96) 55%, rgba(11, 12, 18, 0));
+    }
+
+    .dock {
+      pointer-events: auto;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 8px;
+      border-radius: 30px;
+      background: rgba(24, 25, 38, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+    }
+
+    .dock-btn {
+      height: 60px;
+      border-radius: 22px;
+      border: none;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.96);
+    }
+
+    .dock-camera {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text);
+    }
+
+    .dock-camera:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .dock-voice {
+      background: linear-gradient(135deg, #8b77d8 0%, #6b56b8 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(110, 91, 178, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .dock-voice:hover {
+      filter: brightness(1.06);
+    }
+
+    .dock-voice.recording {
+      background: linear-gradient(135deg, #ff6b6b 0%, #e63946 100%);
+      box-shadow: 0 8px 26px rgba(255, 90, 95, 0.5);
+      animation: pulseDock 1.25s infinite;
+    }
+
+    @keyframes pulseDock {
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.48); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 90, 95, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0); }
+    }
+
+    /* Live Voice Banner above Dock */
+    .voice-live {
+      pointer-events: auto;
+      max-width: 520px;
+      margin: 0 auto 10px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: rgba(26, 27, 40, 0.94);
+      border: 1px solid rgba(255, 90, 95, 0.4);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .voice-live.show {
+      display: flex;
+    }
+
+    .voice-live-text {
+      font-size: 14px;
+      color: var(--text);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Modal / Bottom Sheet */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
     }
-    .modal-bg.open { display: flex; }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
     .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      max-width: 420px; width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      background: #171824;
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 86dvh;
+      overflow-y: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
-    .modal h3 { margin: 0; font-size: 16px; }
-    .modal input { width: 100%; }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .modal-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-hint {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      background: rgba(11, 12, 18, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #d6ccff;
+      word-break: break-all;
+    }
+
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px;
-      font-size: 13px; font-weight: 500; display: none; z-index: 200;
+      position: fixed;
+      top: calc(70px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(245, 245, 247, 0.95);
+      color: #0b0c12;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      display: none;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    /* Mobile-First Refinements */
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .wrap {
+        padding: 12px 14px 16px;
+      }
+
+      .composer {
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      .meta-inputs {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .mini-input,
+      .search,
+      select {
+        font-size: 16px;
+      }
+
+      .composer-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .composer-actions {
+        justify-content: flex-end;
+      }
+
+      .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-controls {
+        justify-content: space-between;
+      }
+
+      .filter-controls select {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .board {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 8px;
+      }
+
+      .board .col {
+        flex: 0 0 82vw;
+        scroll-snap-align: start;
+      }
+
+      .dock {
+        border-radius: 28px;
+        padding: 8px;
+        gap: 10px;
+      }
+
+      .dock-btn {
+        height: 64px;
+        font-size: 16px;
+        border-radius: 22px;
+      }
+
+      .modal-bg {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        max-width: 100%;
+        border-radius: 26px 26px 0 0;
+        padding: 22px 18px calc(24px + var(--safe-bottom));
+      }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <img src="./icon.svg" alt="Muse" />
-        <span>Muse</span>
+        <img src="./logo.png" alt="Muse" />
+        <div class="brand-text">
+          <span class="brand-title">Muse</span>
+          <span class="brand-sub" id="syncStatusText">灵感库</span>
+        </div>
       </div>
       <div class="hdr-right">
-        <button class="icon-circle" id="btnSync" title="同步">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg>
+        <button class="icon-circle" id="btnSync" title="立即同步">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"/><polyline points="21 3 21 8 16 8"/><polyline points="3 21 3 16 8 16"/></svg>
         </button>
-        <button class="icon-circle" id="btnSettings" title="设置">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button class="icon-circle" id="btnSettings" title="同步与豆包联动设置">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="composer">
-      <textarea id="inputContent" placeholder="记下此刻的灵感…"></textarea>
+  <div class="wrap">
+    <section class="composer" id="composerCard">
+      <textarea id="inputContent" placeholder="记下此刻的灵感，或直接粘贴截图 / 豆包对话…"></textarea>
       <div class="meta-inputs">
         <input class="mini-input" id="inputNovel" placeholder="关联作品" list="novelList" />
         <datalist id="novelList"></datalist>
-        <input class="mini-input" id="inputTags" placeholder="标签" />
+        <input class="mini-input" id="inputTags" placeholder="标签（空格或逗号分隔）" />
       </div>
       <div class="composer-bar">
         <div class="pills" id="composerCats"></div>
-        <div class="actions">
-          <span id="autoHint" style="font-size:12px;color:var(--muted);"></span>
-          <input type="file" id="ocrFile" accept="image/*" style="display:none;" />
-          <button class="icon-circle" id="btnOcr" title="拍照 / 截图识别">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <div class="composer-actions">
+          <span id="autoHint" class="auto-hint"></span>
+          <button class="ghost-btn" id="btnPaste" title="一键粘贴剪贴板文字（如豆包对话）">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            粘贴
           </button>
-          <button class="icon-circle" id="btnVoice" title="语音输入">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-          </button>
-          <button class="save-btn" id="btnSave" title="保存">
+          <button class="save-btn" id="btnSave" title="保存 (Cmd/Ctrl + Enter)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            存入
           </button>
         </div>
       </div>
@@ -223,34 +982,79 @@
 
     <div class="tabs" id="catTabs"></div>
     <div class="filter-row">
-      <input class="search" id="searchInput" placeholder="搜索" />
-      <select id="novelFilter"><option value="">全部作品</option></select>
-      <div class="seg">
-        <button data-v="grid" class="active">卡片</button>
-        <button data-v="board">看板</button>
-        <button data-v="timeline">时间</button>
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search" id="searchInput" placeholder="搜索灵感、标签或作品" />
+      </div>
+      <div class="filter-controls">
+        <select id="novelFilter"><option value="">全部作品</option></select>
+        <div class="seg">
+          <button data-v="grid" class="active">卡片</button>
+          <button data-v="board">看板</button>
+          <button data-v="timeline">时间</button>
+        </div>
       </div>
     </div>
     <div class="tags" id="tagsBar"></div>
     <main id="contentArea"></main>
   </div>
 
+  <!-- Signature Bottom Floating Dock -->
+  <input type="file" id="ocrFile" accept="image/*" style="display:none;" />
+  <div class="dock-wrap">
+    <div class="voice-live" id="voiceLive">
+      <span class="voice-live-text" id="voiceLiveText">正在聆听…</span>
+      <button class="save-btn" id="btnVoiceSave" style="height:32px;padding:0 12px;font-size:12px;">完成并存入</button>
+    </div>
+    <div class="dock">
+      <button class="dock-btn dock-camera" id="btnOcr" aria-label="拍照或截图提炼文字">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>拍照识图</span>
+      </button>
+      <button class="dock-btn dock-voice" id="btnVoice" aria-label="语音极速记录">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span id="voiceBtnLabel">语音记录</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings & Doubao Integration Modal -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
-      <h3>同步设置</h3>
+      <h3>同步与快捷收集</h3>
       <input class="mini-input" id="cfgRepo" placeholder="MathewQaa/inspiration-vault-data" />
       <input class="mini-input" id="cfgToken" type="password" placeholder="GitHub Token (repo 权限)" />
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+
+      <div class="modal-section">
+        <div class="modal-section-title">豆包对话免费直存 Muse（iOS 快捷指令）</div>
+        <div class="modal-hint">
+          在苹果「快捷指令」中新建指令，开启「在共享表单中显示」或绑定「轻点背面两下」，添加「打开 URL」动作，填入下方链接模板（把剪贴板/共享文本拼在 <code>text=</code> 后），即可一键把豆包对话自动打标 <code>#豆包</code> 存入灵感库：
+        </div>
+        <div class="code-box" id="shortcutUrlBox">https://mathewqaa.github.io/inspiration-vault-app/?source=doubao&amp;text=</div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="ghost-btn" id="btnCopyUrl" style="height:30px;font-size:12px;">复制链接前缀</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
         <button class="pill" id="btnCloseCfg">取消</button>
-        <button class="save-btn" id="btnSaveCfg">保存</button>
+        <button class="save-btn" id="btnSaveCfg">保存并同步</button>
       </div>
     </div>
   </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     const CATS = ['点子', '金句', '剧情', '名字', '设定', '人物'];
-    const CAT_COL = { '点子':'var(--idea)','金句':'var(--quote)','剧情':'var(--plot)','名字':'var(--name)','设定':'var(--world)','人物':'var(--char)' };
+    const CAT_COL = {
+      '点子': 'var(--idea)',
+      '金句': 'var(--quote)',
+      '剧情': 'var(--plot)',
+      '名字': 'var(--name)',
+      '设定': 'var(--world)',
+      '人物': 'var(--char)'
+    };
     const RULES = {
       '名字': ['名字','命名','人名','书名','店名','取名','代号','叫做','叫作'],
       '剧情': ['剧情','情节','主角','反派','故事','转折','结局','反转','伏笔'],
@@ -269,7 +1073,13 @@
     };
 
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2200); }
+    function toast(m) {
+      const e = document.getElementById('toast');
+      e.textContent = m;
+      e.style.display = 'block';
+      clearTimeout(e._t);
+      e._t = setTimeout(() => e.style.display = 'none', 2400);
+    }
     const u2b = s => { let b = ''; new TextEncoder().encode(s).forEach(x => b += String.fromCharCode(x)); return btoa(b); };
     const b2u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c => c.charCodeAt(0)));
 
@@ -295,9 +1105,18 @@
     }
     function updateSyncIcon() {
       const b = document.getElementById('btnSync');
+      const st = document.getElementById('syncStatusText');
       b.classList.remove('ok', 'warn');
-      if (!state.cfg.token || state.dirty) b.classList.add('warn');
-      else b.classList.add('ok');
+      if (!state.cfg.token) {
+        b.classList.add('warn');
+        st.textContent = '仅本地存储 · 点右上角同步';
+      } else if (state.dirty) {
+        b.classList.add('warn');
+        st.textContent = '待同步至 GitHub';
+      } else {
+        b.classList.add('ok');
+        st.textContent = `已云端同步 · ${state.items.length} 条灵感`;
+      }
     }
 
     async function gh(url, opts = {}) {
@@ -322,7 +1141,7 @@
             state.items = remote; state.dirty = false; localStorage.setItem(LS_DIRTY, '0'); saveLocal(false);
           }
         }
-        render(); if (!silent) toast('已同步');
+        render(); if (!silent) toast('已同步最新灵感');
       } catch { if (!silent) toast('同步失败，已保留离线数据'); }
     }
     async function push(silent = false) {
@@ -337,13 +1156,13 @@
         if (!r.ok) throw new Error();
         state.sha = (await r.json()).content?.sha || state.sha;
         state.dirty = false; localStorage.setItem(LS_DIRTY, '0'); updateSyncIcon();
-        if (!silent) toast('已同步');
+        if (!silent) toast('已同步至云端');
       } catch { updateSyncIcon(); if (!silent) toast('已离线保存'); }
     }
 
     function renderComposerCats() {
       const el = document.getElementById('composerCats');
-      el.innerHTML = [{k:'',l:'自动'}, ...CATS.map(c => ({k:c,l:c}))].map(o =>
+      el.innerHTML = [{k:'',l:'自动分流'}, ...CATS.map(c => ({k:c,l:c}))].map(o =>
         `<button class="pill ${state.composerCat===o.k?'active':''}" data-c="${o.k}">${o.l}</button>`
       ).join('');
       el.querySelectorAll('button').forEach(b => b.onclick = () => { state.composerCat = b.dataset.c; renderComposerCats(); updateHint(); });
@@ -369,16 +1188,16 @@
       return `
         <article class="card">
           <div class="card-hd">
-            <div><span class="dot" style="background:${col}"></span>${esc(i.category)}${i.novel?` <span style="color:var(--muted);cursor:pointer;" onclick="toggleNovel('${esc(i.novel)}')">· ${esc(i.novel)}</span>`:''}</div>
+            <div class="card-cat"><span class="dot" style="background:${col}"></span>${esc(i.category)}${i.novel?` <span style="color:var(--muted);cursor:pointer;margin-left:5px;" onclick="toggleNovel('${esc(i.novel)}')">· ${esc(i.novel)}</span>`:''}</div>
             <div>
-              <button class="icon-sm ${i.pinned?'pinned':''}" onclick="togglePin('${i.id}')">★</button>
-              <button class="icon-sm" onclick="delItem('${i.id}')">✕</button>
+              <button class="icon-sm ${i.pinned?'pinned':''}" onclick="togglePin('${i.id}')" title="置顶">★</button>
+              <button class="icon-sm" onclick="delItem('${i.id}')" title="删除">✕</button>
             </div>
           </div>
           <div class="card-body">${esc(i.content)}</div>
           <div class="card-ft">
             <div class="card-tags">${(i.tags||[]).map(t => `<span class="ctag" onclick="toggleTag('${esc(t)}')">#${esc(t)}</span>`).join('')}</div>
-            <select style="border:none;background:transparent;padding:0;color:var(--muted);" onchange="setCat('${i.id}',this.value)">
+            <select style="border:none;background:transparent;padding:0;color:var(--muted);font-size:12px;" onchange="setCat('${i.id}',this.value)">
               ${CATS.map(c => `<option value="${c}" ${i.category===c?'selected':''}>${c}</option>`).join('')}
             </select>
           </div>
@@ -404,41 +1223,61 @@
       document.getElementById('novelList').innerHTML = ns.map(n => `<option value="${esc(n)}"></option>`).join('');
 
       const tb = document.getElementById('tagsBar');
-      tb.innerHTML = Object.entries(tmap).sort((a,b)=>b[1]-a[1]).slice(0,20).map(([t]) =>
+      tb.innerHTML = Object.entries(tmap).sort((a,b)=>b[1]-a[1]).slice(0,24).map(([t]) =>
         `<span class="tag ${state.tag===t?'active':''}" onclick="toggleTag('${esc(t)}')">#${esc(t)}</span>`
       ).join('');
 
       const list = filtered(), area = document.getElementById('contentArea');
-      if (!list.length) { area.innerHTML = `<div class="empty">暂无内容</div>`; return; }
+      if (!list.length) { area.innerHTML = `<div class="empty">还没有灵感，点底部「拍照识图」或「语音记录」立刻开始</div>`; updateSyncIcon(); return; }
       if (state.view === 'grid') area.innerHTML = `<div class="grid">${list.map(cardHtml).join('')}</div>`;
       else if (state.view === 'board') {
         area.innerHTML = `<div class="board">${CATS.map(c => {
           const sub = list.filter(x => x.category === c);
-          return `<div class="col"><div class="col-hd"><span>${c}</span><span>${sub.length}</span></div>${sub.map(cardHtml).join('') || '<div class="empty" style="padding:16px;">—</div>'}</div>`;
+          return `<div class="col"><div class="col-hd"><span>${c}</span><span>${sub.length}</span></div>${sub.map(cardHtml).join('') || '<div class="empty" style="padding:18px;">—</div>'}</div>`;
         }).join('')}</div>`;
       } else {
         const g = {}; list.forEach(i => { const d = (i.created_at||'').slice(0,10); (g[d]=g[d]||[]).push(i); });
         area.innerHTML = Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,arr]) =>
-          `<div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${d}</div><div class="grid">${arr.map(cardHtml).join('')}</div></div>`
+          `<div style="margin-bottom:18px;"><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;padding-left:2px;">${d}</div><div class="grid">${arr.map(cardHtml).join('')}</div></div>`
         ).join('');
       }
       updateSyncIcon();
     }
 
-    function saveNew() {
-      const box = document.getElementById('inputContent'), c = box.value.trim();
-      if (!c) return;
-      const cat = state.composerCat || classify(c);
-      const tags = document.getElementById('inputTags').value.split(/[,，\s]+/).filter(Boolean);
+    function addItem(content, extraTags = [], explicitCat = '') {
+      const c = String(content || '').trim();
+      if (!c) return false;
+      const cat = explicitCat || state.composerCat || classify(c);
+      const inlineTags = (c.match(/#([\u4e00-\u9fff\w-]+)/g) || []).map(x => x.slice(1));
+      const tags = Array.from(new Set([...extraTags, ...inlineTags].filter(Boolean)));
       const now = new Date().toISOString().slice(0,19);
       state.items.unshift({
-        id: Math.random().toString(36).slice(2,10), title: c.slice(0,24), content: c, category: cat,
-        novel: document.getElementById('inputNovel').value.trim(), status: '萌芽', tags,
-        pinned: false, created_at: now, updated_at: now
+        id: Math.random().toString(36).slice(2,10),
+        title: c.slice(0,24),
+        content: c,
+        category: cat,
+        novel: document.getElementById('inputNovel').value.trim(),
+        status: '萌芽',
+        tags,
+        pinned: false,
+        created_at: now,
+        updated_at: now
       });
-      box.value = ''; document.getElementById('inputTags').value = '';
-      updateHint(); saveLocal(true); render(); toast(`已归入「${cat}」`);
+      saveLocal(true);
+      render();
+      toast(`已归入「${cat}」`);
       if (state.cfg.token) push(true);
+      return true;
+    }
+
+    function saveNew() {
+      const box = document.getElementById('inputContent');
+      const tags = document.getElementById('inputTags').value.split(/[,，\s]+/).filter(Boolean);
+      if (addItem(box.value, tags)) {
+        box.value = '';
+        document.getElementById('inputTags').value = '';
+        updateHint();
+      }
     }
 
     window.setCat = (id, c) => { const i = state.items.find(x=>x.id===id); if(i){ i.category=c; i.updated_at=new Date().toISOString().slice(0,19); saveLocal(true); render(); if(state.cfg.token) push(true); } };
@@ -447,39 +1286,121 @@
     window.toggleNovel = (n) => { state.novel = state.novel===n?'':n; render(); };
     window.toggleTag = (t) => { state.tag = state.tag===t?'':t; render(); };
 
-    // Voice
+    // Voice Capture (Bottom Primary Button)
+    function stopVoice(autoSave = false) {
+      if (state.rec) {
+        state._saveAfterStop = autoSave;
+        state.rec.stop();
+      }
+    }
     document.getElementById('btnVoice').onclick = () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { toast('当前浏览器不支持语音，请用键盘听写'); return; }
+      if (!SR) { toast('当前浏览器不支持语音，请用手机键盘听写'); document.getElementById('inputContent').focus(); return; }
+      if (state.recording && state.rec) { stopVoice(false); return; }
       const btn = document.getElementById('btnVoice');
-      if (state.recording && state.rec) { state.rec.stop(); return; }
+      const lbl = document.getElementById('voiceBtnLabel');
+      const live = document.getElementById('voiceLive');
+      const liveTxt = document.getElementById('voiceLiveText');
       const r = new SR(); r.lang = 'zh-CN'; r.continuous = true; r.interimResults = true;
       const box = document.getElementById('inputContent'), base = box.value ? box.value + '\n' : '';
-      r.onstart = () => { state.recording = true; btn.classList.add('recording'); };
-      r.onresult = e => { let t = ''; for (let i=0;i<e.results.length;i++) t += e.results[i][0].transcript; box.value = base + t; updateHint(); };
-      r.onend = () => { state.recording = false; btn.classList.remove('recording'); };
+      r.onstart = () => {
+        state.recording = true;
+        btn.classList.add('recording');
+        lbl.textContent = '停止录音';
+        live.classList.add('show');
+        liveTxt.textContent = '正在聆听，请说话…';
+      };
+      r.onresult = e => {
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        box.value = base + t;
+        liveTxt.textContent = t || '正在聆听…';
+        updateHint();
+      };
+      r.onerror = () => { toast('未能获取麦克风权限'); };
+      r.onend = () => {
+        state.recording = false;
+        btn.classList.remove('recording');
+        lbl.textContent = '语音记录';
+        live.classList.remove('show');
+        if (state._saveAfterStop) {
+          state._saveAfterStop = false;
+          saveNew();
+        }
+      };
       state.rec = r; r.start();
     };
+    document.getElementById('btnVoiceSave').onclick = () => stopVoice(true);
 
-    // Camera / OCR
+    // Camera / Screenshot OCR (Bottom Primary Button)
     async function runOcr(file) {
       const msg = document.getElementById('ocrMsg');
-      msg.style.display = 'block'; msg.textContent = '识别中…';
+      msg.style.display = 'block';
+      msg.textContent = '正在提炼图片中的文字…';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       try {
         if (!window.Tesseract) {
-          await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+          await new Promise((res, rej) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+            s.onload = res; s.onerror = rej; document.head.appendChild(s);
+          });
         }
         const out = await window.Tesseract.recognize(file, 'chi_sim+eng');
         const txt = (out.data.text || '').replace(/[ \t]+/g,'').replace(/\n{2,}/g,'\n').trim();
-        if (txt) { const box = document.getElementById('inputContent'); box.value = (box.value ? box.value + '\n' : '') + txt; updateHint(); msg.style.display = 'none'; toast('已识别图片文字'); }
-        else msg.textContent = '未识别到文字';
-      } catch { msg.textContent = '识别失败，请检查网络'; }
+        if (txt) {
+          const box = document.getElementById('inputContent');
+          box.value = (box.value ? box.value + '\n' : '') + txt;
+          updateHint();
+          msg.style.display = 'none';
+          toast('已提炼图片文字');
+        } else {
+          msg.textContent = '未识别到文字，请换一张更清晰的图片';
+        }
+      } catch {
+        msg.textContent = '识别失败，请检查网络连接';
+      }
     }
     document.getElementById('btnOcr').onclick = () => document.getElementById('ocrFile').click();
     document.getElementById('ocrFile').onchange = e => { if (e.target.files?.[0]) runOcr(e.target.files[0]); e.target.value = ''; };
-    document.getElementById('inputContent').addEventListener('paste', e => {
-      for (const it of (e.clipboardData?.items || [])) if (it.type.startsWith('image/')) { e.preventDefault(); runOcr(it.getAsFile()); return; }
+    document.addEventListener('paste', e => {
+      for (const it of (e.clipboardData?.items || [])) {
+        if (it.type.startsWith('image/')) { e.preventDefault(); runOcr(it.getAsFile()); return; }
+      }
     });
+
+    // One-tap Paste (ideal for Doubao chats)
+    document.getElementById('btnPaste').onclick = async () => {
+      try {
+        const txt = (await navigator.clipboard.readText() || '').trim();
+        if (!txt) { toast('剪贴板为空'); return; }
+        const box = document.getElementById('inputContent');
+        box.value = (box.value ? box.value + '\n' : '') + txt;
+        const tagInput = document.getElementById('inputTags');
+        if (/豆包/.test(txt) && !tagInput.value.includes('豆包')) {
+          tagInput.value = (tagInput.value ? tagInput.value + ' ' : '') + '豆包';
+        }
+        updateHint();
+        toast('已粘贴内容，点「存入」即可归档');
+      } catch {
+        toast('请在输入框长按粘贴');
+        document.getElementById('inputContent').focus();
+      }
+    };
+
+    // URL Quick-Capture for iOS Shortcuts / Doubao Share
+    function handleUrlCapture() {
+      const p = new URLSearchParams(location.search);
+      const rawText = [p.get('title'), p.get('text'), p.get('url')].filter(Boolean).join('\n').trim();
+      if (!rawText) return;
+      const src = (p.get('source') || '').trim();
+      const extraTags = (p.get('tags') || '').split(/[,，\s]+/).filter(Boolean);
+      if (src === 'doubao' && !extraTags.includes('豆包')) extraTags.unshift('豆包');
+      else if (src && !extraTags.includes(src)) extraTags.unshift(src);
+      const cat = CATS.includes(p.get('cat')) ? p.get('cat') : '';
+      addItem(rawText, extraTags, cat);
+      history.replaceState({}, '', location.pathname);
+    }
 
     document.getElementById('inputContent').oninput = updateHint;
     document.getElementById('inputContent').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') saveNew(); };
@@ -494,17 +1415,32 @@
     document.getElementById('btnSync').onclick = () => { if (!state.cfg.token) openCfg(); else if (state.dirty) push(); else pull(); };
 
     const modal = document.getElementById('settingsModal');
-    function openCfg() { document.getElementById('cfgRepo').value = state.cfg.repo; document.getElementById('cfgToken').value = state.cfg.token; modal.classList.add('open'); }
+    function openCfg() {
+      document.getElementById('cfgRepo').value = state.cfg.repo;
+      document.getElementById('cfgToken').value = state.cfg.token;
+      modal.classList.add('open');
+    }
     document.getElementById('btnSettings').onclick = openCfg;
     document.getElementById('btnCloseCfg').onclick = () => modal.classList.remove('open');
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+    document.getElementById('btnCopyUrl').onclick = async () => {
+      const u = 'https://mathewqaa.github.io/inspiration-vault-app/?source=doubao&text=';
+      try { await navigator.clipboard.writeText(u); toast('已复制链接前缀'); } catch { toast('请手动长按复制'); }
+    };
     document.getElementById('btnSaveCfg').onclick = async () => {
-      state.cfg = { repo: document.getElementById('cfgRepo').value.trim() || 'MathewQaa/inspiration-vault-data', token: document.getElementById('cfgToken').value.trim() };
+      state.cfg = {
+        repo: document.getElementById('cfgRepo').value.trim() || 'MathewQaa/inspiration-vault-data',
+        token: document.getElementById('cfgToken').value.trim()
+      };
       localStorage.setItem(LS_CFG, JSON.stringify(state.cfg));
       modal.classList.remove('open');
       await pull();
     };
 
-    loadLocal(); renderComposerCats(); render();
+    loadLocal();
+    renderComposerCats();
+    render();
+    handleUrlCapture();
     if (state.cfg.token) pull(true);
   </script>
 </body>
