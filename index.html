@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="灵感库" />
+  <meta name="theme-color" content="#0e1118" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>灵感库 · 云端可视化创作中枢</title>
+  <style>
+    :root {
+      --bg: #0e1118;
+      --panel: #161b26;
+      --panel-2: #1f2636;
+      --border: #2b3347;
+      --text: #eef2fa;
+      --muted: #8c96ad;
+      --accent: #6c8cff;
+      --accent-2: #8f6cff;
+      --idea: #4ea1ff;
+      --quote: #f5a623;
+      --plot: #b07cff;
+      --name: #ff7eb6;
+      --world: #36d6c3;
+      --char: #ff8e6e;
+      --other: #7cd992;
+      --danger: #ff6b6b;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: radial-gradient(circle at top right, #1b233a 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 14px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 8px 24px rgba(108, 140, 255, 0.32);
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sync-dot {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      padding: 6px 11px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .sync-dot.ok { color: #7ce8b0; border-color: rgba(124, 232, 176, 0.35); }
+    .sync-dot.warn { color: #ffd166; border-color: rgba(255, 209, 102, 0.35); }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      padding: 8px 13px; border-radius: 11px; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: var(--panel-2); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none; color: #fff; font-weight: 600;
+    }
+    .btn-voice.recording {
+      background: rgba(255, 107, 107, 0.22); border-color: var(--danger); color: #ffb3b3;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255,107,107,0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(255,107,107,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+    }
+
+    /* Random inspiration banner */
+    .spark-banner {
+      background: linear-gradient(135deg, rgba(108, 140, 255, 0.13), rgba(143, 108, 255, 0.1));
+      border: 1px solid rgba(108, 140, 255, 0.28);
+      border-radius: 14px; padding: 11px 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .spark-text { font-size: 13px; color: #d8e2ff; line-height: 1.5; flex: 1; min-width: 220px; }
+    .spark-label { font-size: 11px; color: #9eb6ff; font-weight: 600; margin-right: 6px; }
+
+    /* Composer */
+    .composer {
+      background: var(--panel); border: 1px solid #354060; border-radius: var(--radius);
+      padding: 15px; margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .quick-hint {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 8px; gap: 8px; flex-wrap: wrap;
+    }
+    .auto-preview { color: #a9beff; font-weight: 500; }
+    .input, textarea, select {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      border-radius: 11px; padding: 9px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea {
+      width: 100%; min-height: 78px; resize: vertical; line-height: 1.55; margin-bottom: 10px; font-size: 15px;
+    }
+    .meta-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    @media (max-width: 680px) { .meta-row { grid-template-columns: 1fr; } }
+    .composer-bottom {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .cat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-size: 12px; cursor: pointer;
+    }
+    .pill.active { color: #fff; border-color: transparent; background: var(--accent); }
+    .ocr-status {
+      font-size: 12px; color: #9eb6ff; margin-top: 8px; display: none;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; margin-bottom: 10px;
+    }
+    @media (max-width: 960px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 520px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 11px; cursor: pointer; transition: all 0.12s ease;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-card.active { border-color: var(--accent); background: var(--panel-2); }
+    .stat-label { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .stat-num { font-size: 20px; font-weight: 700; margin-top: 3px; }
+    .dist-bar {
+      height: 7px; border-radius: 999px; overflow: hidden; display: flex;
+      background: var(--panel-2); margin-bottom: 14px;
+    }
+    .dist-seg { height: 100%; transition: width 0.3s ease; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .search-box { flex: 1; min-width: 190px; }
+    .view-toggle { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tags-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tag-chip {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(108, 140, 255, 0.12); color: #b7c8ff;
+      border: 1px solid rgba(108, 140, 255, 0.25); cursor: pointer;
+    }
+    .tag-chip.active { background: var(--accent); color: #fff; }
+
+    /* Views */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 13px; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
+    .board-col {
+      background: rgba(22, 27, 38, 0.78); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .board-col-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: 13px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+    .timeline-group { margin-bottom: 18px; }
+    .timeline-date {
+      font-size: 13px; font-weight: 600; color: #9eb6ff; margin-bottom: 10px;
+      padding-left: 10px; border-left: 3px solid var(--accent);
+    }
+
+    /* Card */
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card:hover { border-color: #414d6d; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+    .badge-点子 { background: rgba(78, 161, 255, 0.18); color: var(--idea); }
+    .badge-金句 { background: rgba(245, 166, 35, 0.18); color: var(--quote); }
+    .badge-剧情 { background: rgba(176, 124, 255, 0.18); color: var(--plot); }
+    .badge-名字 { background: rgba(255, 126, 182, 0.18); color: var(--name); }
+    .badge-设定 { background: rgba(54, 214, 195, 0.18); color: var(--world); }
+    .badge-人物 { background: rgba(255, 142, 110, 0.18); color: var(--char); }
+    .badge-其他 { background: rgba(124, 217, 146, 0.18); color: var(--other); }
+    .novel-pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); color: #c5d0ea; cursor: pointer;
+    }
+    .status-pill {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    }
+    .status-已采用 { color: #7ce8b0; border-color: rgba(124, 232, 176, 0.4); }
+    .status-打磨中 { color: #ffd166; border-color: rgba(255, 209, 102, 0.4); }
+
+    .card-title { font-size: 15px; font-weight: 650; line-height: 1.4; }
+    .card-content { font-size: 14px; color: #cfd6e6; line-height: 1.62; white-space: pre-wrap; word-break: break-word; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .card-tag { font-size: 11px; color: var(--muted); background: var(--panel-2); padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+    .quick-cats { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 2px; }
+    .qcat {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); cursor: pointer;
+    }
+    .qcat:hover { border-color: var(--accent); color: var(--text); }
+    .qcat.current { background: var(--panel-2); color: var(--text); border-color: var(--accent); }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); margin-top: auto; padding-top: 6px;
+      border-top: 1px solid rgba(43, 51, 71, 0.65);
+    }
+    .card-actions { display: flex; gap: 4px; }
+    .icon-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      padding: 4px 6px; border-radius: 6px; font-size: 13px;
+    }
+    .icon-btn:hover { background: var(--panel-2); color: var(--text); }
+    .icon-btn.pinned { color: #ffd166; }
+
+    .empty {
+      text-align: center; padding: 48px 16px; color: var(--muted);
+      background: var(--panel); border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; max-width: 480px; width: 100%; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { margin: 0; font-size: 17px; }
+    .field-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: block; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #222a3f; border: 1px solid var(--accent); color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; display: none; z-index: 200;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">💡</div>
+        <div>
+          <h1>灵感库 · 云端版</h1>
+          <div class="subtitle">全云端 GitHub 私有仓库同步 · 换任何手机都能用 · 支持离线缓存</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="sync-dot" id="syncBadge">⚪ 未连接 GitHub</span>
+        <button class="btn" id="btnSyncNow">☁️ 立即同步</button>
+        <button class="btn" id="btnSettings">⚙️ 云端设置</button>
+      </div>
+    </header>
+
+    <div class="spark-banner" id="sparkBanner" style="display:none;">
+      <div class="spark-text" id="sparkText"></div>
+      <button class="btn" id="btnNextSpark" style="padding:5px 10px;font-size:12px;">🎲 换一条回顾</button>
+    </div>
+
+    <section class="composer">
+      <div class="quick-hint">
+        <span>⚡ 说一句、打一句，或<b>粘贴/上传小说截图</b>（⌘/Ctrl+Enter 入库）</span>
+        <span class="auto-preview" id="autoPreview">✨ 自动识别分类与题材标签</span>
+      </div>
+      <textarea id="inputContent" placeholder="例如：「主角在暴雨夜翻开旧书，发现三天后的车票」或「给旧书店取名叫拾光书局」"></textarea>
+      <div class="meta-row">
+        <input class="input" id="inputNovel" placeholder="关联小说名/出处（如：雨夜书局）" list="novelList" />
+        <datalist id="novelList"></datalist>
+        <input class="input" id="inputTitle" placeholder="标题（可留空，自动提炼）" />
+        <input class="input" id="inputTags" placeholder="同类型标签（逗号或空格分隔）" />
+      </div>
+      <div class="composer-bottom">
+        <div class="cat-pills" id="composerCats">
+          <button class="pill active" data-cat="">✨ 自动分类</button>
+          <button class="pill" data-cat="点子">点子</button>
+          <button class="pill" data-cat="金句">金句</button>
+          <button class="pill" data-cat="剧情">剧情</button>
+          <button class="pill" data-cat="名字">名字</button>
+          <button class="pill" data-cat="设定">设定</button>
+          <button class="pill" data-cat="人物">人物</button>
+          <button class="pill" data-cat="其他">其他</button>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" />
+          <button class="btn" id="btnOcr">📸 截图提炼</button>
+          <button class="btn btn-voice" id="btnVoice">🎙️ 语音说一句</button>
+          <button class="btn btn-primary" id="btnSave">⚡ 一键入库</button>
+        </div>
+      </div>
+      <div class="ocr-status" id="ocrStatus"></div>
+    </section>
+
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="dist-bar" id="distBar"></div>
+
+    <div class="toolbar">
+      <input class="input search-box" id="searchInput" placeholder="搜索灵感内容、标题、小说名、标签……" />
+      <select id="novelFilter" style="min-width:130px;">
+        <option value="">全部小说/出处</option>
+      </select>
+      <div class="view-toggle">
+        <button class="btn" id="viewGrid">卡片</button>
+        <button class="btn" id="viewBoard">看板</button>
+        <button class="btn" id="viewTimeline">时间轴</button>
+      </div>
+    </div>
+
+    <div class="tags-bar" id="tagsBar"></div>
+    <main id="contentArea"></main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>⚙️ 连接你的 GitHub 私有灵感库</h3>
+      <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.6;">
+        你的灵感只保存在你的 GitHub <b>私有仓库</b>中。在任何新手机或电脑上打开本页面，填一次 GitHub Token 即可实时跨端同步（Token 仅保存在当前设备浏览器，绝不上传第三方）。<br/>
+        💡 <b>网络提示</b>：在中国大陆访问 GitHub 建议开启代理；即使没开代理或离线，你也可以先照常记录，连上网后点「立即同步」即可上传。
+      </p>
+      <div>
+        <label class="field-label">GitHub 私有仓库（格式：用户名/仓库名）</label>
+        <input class="input" id="cfgRepo" style="width:100%;" placeholder="MathewQaa/inspiration-vault-data" />
+      </div>
+      <div>
+        <label class="field-label">GitHub Personal Access Token（需 repo 权限）</label>
+        <input class="input" id="cfgToken" type="password" style="width:100%;" placeholder="ghp_... 或 github_pat_..." />
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;">
+        <button class="btn" id="btnExportJson">导出备份 JSON</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btnCloseSettings">取消</button>
+          <button class="btn btn-primary" id="btnSaveSettings">保存并同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATS = ['点子', '金句', '剧情', '名字', '设定', '人物', '其他'];
+    const STATUSES = ['萌芽', '打磨中', '已采用'];
+    const CAT_COLORS = {
+      '点子': 'var(--idea)', '金句': 'var(--quote)', '剧情': 'var(--plot)',
+      '名字': 'var(--name)', '设定': 'var(--world)', '人物': 'var(--char)', '其他': 'var(--other)',
+    };
+    const CATEGORY_RULES = {
+      '名字': ['名字', '命名', '人名', '书名', '店名', '地名', '角色名', '主角叫', '取名', '代号', '称号', '起名', '叫作', '叫做'],
+      '剧情': ['剧情', '情节', '主角', '反派', '故事', '转折', '结局', '场景', '对话', '镜头', '开场', '冲突', '伏笔', '反转', '悬念', '桥段'],
+      '金句': ['金句', '名言', '句子', '台词', '诗', '语录', '文案', '比喻', '说得好', '独白', '哲理', '摘录'],
+      '设定': ['世界观', '设定', '规则', '体系', '能力', '魔法', '阵营', '背景', '历史', '境界', '法则'],
+      '人物': ['人设', '性格', '外貌', '人物', '小传', '反差', '执念', '弱点', '出身', '习惯'],
+      '点子': ['点子', '想法', '创意', '灵感', '可以做', '如果', '假设', '主题', '选题', '脑洞'],
+    };
+    const TAG_HINTS = {
+      '悬疑': ['悬疑', '凶手', '车票', '失踪', '谜', '反转', '推理', '密室', '诡异'],
+      '科幻': ['科幻', 'AI', '人工智能', '飞船', '宇宙', '未来', '赛博', '时间'],
+      '奇幻': ['魔法', '修仙', '灵气', '异界', '神明', '契约', '副本'],
+      '情感': ['爱情', '遗憾', '孤独', '温柔', '思念', '告别', '暗恋', '治愈'],
+      '文笔': ['比喻', '金句', '描写', '意境', '台词', '文笔'],
+      '权谋': ['权谋', '朝堂', '算计', '布局', '势力', '背叛'],
+    };
+
+    const LS_ITEMS = 'iv_items_v2';
+    const LS_CFG = 'iv_github_cfg_v2';
+    const LS_DIRTY = 'iv_dirty_v2';
+    const FILE_PATH = 'data/inspirations.json';
+
+    const state = {
+      items: [],
+      remoteSha: null,
+      dirty: false,
+      cfg: { repo: 'MathewQaa/inspiration-vault-data', token: '' },
+      category: '全部',
+      novel: '',
+      tag: '',
+      q: '',
+      view: 'grid',
+      composerCategory: '',
+      recognition: null,
+      isRecording: false,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function smartClassify(content, title = '') {
+      const text = `${title} ${content}`.trim();
+      const scores = { '名字': 0, '剧情': 0, '金句': 0, '设定': 0, '人物': 0, '点子': 0 };
+      for (const [cat, kws] of Object.entries(CATEGORY_RULES)) {
+        for (const kw of kws) if (text.includes(kw)) scores[cat] += 2;
+      }
+      if ((content.includes('「') || content.includes('“') || content.includes('——')) && content.length <= 90) scores['金句'] += 3;
+      if (/叫[《「“]?[\u4e00-\u9fffA-Za-z0-9]{1,12}[》」”]?/.test(text)) scores['名字'] += 3;
+      if (content.length <= 12 && !/[，。？！；,.?!]/.test(content)) scores['名字'] += 2;
+      if (content.length >= 50 && /(然后|突然|发现|原来|结果|那天)/.test(content)) scores['剧情'] += 2;
+
+      let best = '点子', maxScore = 0;
+      for (const [cat, sc] of Object.entries(scores)) {
+        if (sc > maxScore) { maxScore = sc; best = cat; }
+      }
+      const autoTags = [];
+      for (const [tag, kws] of Object.entries(TAG_HINTS)) {
+        if (kws.some(kw => text.toLowerCase().includes(kw.toLowerCase()))) autoTags.push(tag);
+      }
+      return { category: best, tags: autoTags.slice(0, 3) };
+    }
+
+    function loadLocal() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(LS_CFG) || 'null');
+        if (cfg && cfg.repo) state.cfg = cfg;
+      } catch {}
+      try {
+        const items = JSON.parse(localStorage.getItem(LS_ITEMS) || 'null');
+        if (Array.isArray(items)) state.items = items;
+      } catch {}
+      state.dirty = localStorage.getItem(LS_DIRTY) === '1';
+    }
+
+    function saveLocal(markDirty = true) {
+      localStorage.setItem(LS_ITEMS, JSON.stringify(state.items));
+      if (markDirty) {
+        state.dirty = true;
+        localStorage.setItem(LS_DIRTY, '1');
+      }
+      updateSyncBadge();
+    }
+
+    function updateSyncBadge(statusText, cls) {
+      const badge = document.getElementById('syncBadge');
+      if (statusText) {
+        badge.textContent = statusText;
+        badge.className = 'sync-dot ' + (cls || '');
+        return;
+      }
+      if (!state.cfg.token) {
+        badge.textContent = '⚙️ 未填密钥（仅本机缓存）';
+        badge.className = 'sync-dot warn';
+      } else if (state.dirty) {
+        badge.textContent = '🟡 有离线改动待同步';
+        badge.className = 'sync-dot warn';
+      } else {
+        badge.textContent = '🟢 已同步至 GitHub 私有库';
+        badge.className = 'sync-dot ok';
+      }
+    }
+
+    async function githubFetch(url, opts = {}) {
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${state.cfg.token}`,
+        ...(opts.headers || {}),
+      };
+      return fetch(url, { ...opts, headers });
+    }
+
+    async function pullFromGitHub(silent = false) {
+      if (!state.cfg.token || !state.cfg.repo) {
+        updateSyncBadge();
+        return false;
+      }
+      updateSyncBadge('🔄 正在连接 GitHub…', '');
+      try {
+        const url = `https://api.github.com/repos/${state.cfg.repo}/contents/${FILE_PATH}?t=${Date.now()}`;
+        const res = await githubFetch(url);
+        if (res.status === 404) {
+          state.remoteSha = null;
+          if (state.items.length > 0) await pushToGitHub(true);
+          return true;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.remoteSha = data.sha;
+        const remoteItems = JSON.parse(base64ToUtf8(data.content));
+        if (Array.isArray(remoteItems)) {
+          if (state.dirty && state.items.length > 0) {
+            // Merge by id, preferring newer updated_at
+            const map = new Map();
+            remoteItems.forEach(i => map.set(i.id, i));
+            state.items.forEach(i => {
+              const ex = map.get(i.id);
+              if (!ex || (i.updated_at || '') >= (ex.updated_at || '')) map.set(i.id, i);
+            });
+            state.items = Array.from(map.values());
+            await pushToGitHub(true);
+          } else {
+            state.items = remoteItems;
+            state.dirty = false;
+            localStorage.setItem(LS_DIRTY, '0');
+            saveLocal(false);
+          }
+        }
+        render();
+        if (!silent) showToast('✅ 已从 GitHub 私有库同步最新数据');
+        return true;
+      } catch (e) {
+        updateSyncBadge('⚠️ 连接失败（已保留离线数据）', 'warn');
+        if (!silent) showToast('无法连接 GitHub（请检查网络/代理或密钥），已保留本地离线数据');
+        return false;
+      }
+    }
+
+    async function pushToGitHub(silent = false) {
+      if (!state.cfg.token || !state.cfg.repo) {
+        updateSyncBadge();
+        return false;
+      }
+      updateSyncBadge('☁️ 正在同步到 GitHub…', '');
+      try {
+        // Refresh sha first to avoid conflict
+        const url = `https://api.github.com/repos/${state.cfg.repo}/contents/${FILE_PATH}`;
+        const getRes = await githubFetch(url + `?t=${Date.now()}`);
+        if (getRes.ok) {
+          const cur = await getRes.json();
+          state.remoteSha = cur.sha;
+        }
+        const body = {
+          message: `Sync vault ${new Date().toISOString().slice(0, 19).replace('T', ' ')}`,
+          content: utf8ToBase64(JSON.stringify(state.items, null, 2)),
+        };
+        if (state.remoteSha) body.sha = state.remoteSha;
+        const putRes = await githubFetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+        const saved = await putRes.json();
+        state.remoteSha = saved.content?.sha || state.remoteSha;
+        state.dirty = false;
+        localStorage.setItem(LS_DIRTY, '0');
+        updateSyncBadge();
+        if (!silent) showToast('☁️ 已同步到 GitHub 私有仓库');
+        return true;
+      } catch (e) {
+        updateSyncBadge('🟡 离线已保存，待网络恢复同步', 'warn');
+        if (!silent) showToast('已先离线保存到本设备，网络畅通后点「立即同步」即可');
+        return false;
+      }
+    }
+
+    function filteredItems() {
+      const q = state.q.trim().toLowerCase();
+      return state.items
+        .filter(item => {
+          if (state.category !== '全部' && item.category !== state.category) return false;
+          if (state.novel && (item.novel || '') !== state.novel) return false;
+          if (state.tag && !(item.tags || []).includes(state.tag)) return false;
+          if (q) {
+            const hay = [item.title, item.content, item.category, item.novel, (item.tags || []).join(' ')].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+          return (b.updated_at || '').localeCompare(a.updated_at || '');
+        });
+    }
+
+    function renderSpark() {
+      const banner = document.getElementById('sparkBanner');
+      if (state.items.length === 0) { banner.style.display = 'none'; return; }
+      banner.style.display = 'flex';
+      const pick = state.items[Math.floor(Math.random() * state.items.length)];
+      const novelStr = pick.novel ? `《${escapeHtml(pick.novel)}》· ` : '';
+      document.getElementById('sparkText').innerHTML =
+        `<span class="spark-label">✨ 随机灵感回顾</span> [${escapeHtml(pick.category)}] ${novelStr}<b>${escapeHtml(pick.title)}</b> — ${escapeHtml(pick.content.slice(0, 90))}${pick.content.length > 90 ? '…' : ''}`;
+    }
+
+    function renderStats() {
+      const byCat = {};
+      CATS.forEach(c => byCat[c] = 0);
+      const tagMap = {};
+      const novelSet = new Set();
+      state.items.forEach(item => {
+        const c = CATS.includes(item.category) ? item.category : '其他';
+        byCat[c]++;
+        if (item.novel) novelSet.add(item.novel);
+        (item.tags || []).forEach(t => tagMap[t] = (tagMap[t] || 0) + 1);
+      });
+
+      const grid = document.getElementById('statsGrid');
+      const cards = [
+        { key: '全部', label: '全部', count: state.items.length, color: 'var(--accent)' },
+        ...CATS.map(c => ({ key: c, label: c, count: byCat[c], color: CAT_COLORS[c] })),
+      ];
+      grid.innerHTML = cards.map(c => `
+        <div class="stat-card ${state.category === c.key ? 'active' : ''}" data-cat="${c.key}">
+          <div class="stat-label"><span class="dot" style="background:${c.color}"></span>${c.label}</div>
+          <div class="stat-num">${c.count}</div>
+        </div>
+      `).join('');
+      grid.querySelectorAll('.stat-card').forEach(el => {
+        el.onclick = () => { state.category = el.dataset.cat; render(); };
+      });
+
+      const total = Math.max(state.items.length, 1);
+      document.getElementById('distBar').innerHTML = CATS.map(c =>
+        `<div class="dist-seg" style="width:${(byCat[c] / total) * 100}%;background:${CAT_COLORS[c]}" title="${c}: ${byCat[c]}"></div>`
+      ).join('');
+
+      // Novel dropdown & datalist
+      const novels = Array.from(novelSet).sort();
+      const nf = document.getElementById('novelFilter');
+      const curNovel = state.novel;
+      nf.innerHTML = `<option value="">全部小说/出处 (${novels.length})</option>` +
+        novels.map(n => `<option value="${escapeHtml(n)}" ${curNovel === n ? 'selected' : ''}>《${escapeHtml(n)}》</option>`).join('');
+      document.getElementById('novelList').innerHTML = novels.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+      // Tag cloud
+      const tags = Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
+      const bar = document.getElementById('tagsBar');
+      bar.innerHTML = tags.slice(0, 24).map(([t, cnt]) =>
+        `<span class="tag-chip ${state.tag === t ? 'active' : ''}" data-tag="${escapeHtml(t)}">#${escapeHtml(t)} (${cnt})</span>`
+      ).join('');
+      bar.querySelectorAll('.tag-chip').forEach(el => {
+        el.onclick = () => {
+          const t = el.dataset.tag;
+          state.tag = state.tag === t ? '' : t;
+          render();
+        };
+      });
+    }
+
+    function cardHtml(item) {
+      const tagsHtml = (item.tags || []).map(t => `<span class="card-tag" onclick="filterByTag('${escapeHtml(t)}')">#${escapeHtml(t)}</span>`).join('');
+      const dateStr = (item.created_at || '').replace('T', ' ').slice(0, 16);
+      const status = item.status || '萌芽';
+      const quickBtns = CATS.map(c =>
+        `<button class="qcat ${item.category === c ? 'current' : ''}" onclick="setCategory('${item.id}','${c}')">${c}</button>`
+      ).join('');
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge badge-${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
+              ${item.novel ? `<span class="novel-pill" onclick="filterByNovel('${escapeHtml(item.novel)}')">📖 ${escapeHtml(item.novel)}</span>` : ''}
+              <button class="status-pill status-${escapeHtml(status)}" onclick="cycleStatus('${item.id}')" title="点击切换状态">${escapeHtml(status)}</button>
+            </div>
+            <div class="card-actions">
+              <button class="icon-btn ${item.pinned ? 'pinned' : ''}" onclick="togglePin('${item.id}')" title="置顶">📌</button>
+              <button class="icon-btn" onclick="copyItem('${item.id}')" title="复制">📋</button>
+              <button class="icon-btn" onclick="deleteItem('${item.id}')" title="删除">🗑️</button>
+            </div>
+          </div>
+          <div class="card-title">${escapeHtml(item.title)}</div>
+          <div class="card-content">${escapeHtml(item.content)}</div>
+          ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+          <div class="quick-cats" title="一键换分类">${quickBtns}</div>
+          <div class="card-footer">
+            <span>${dateStr}</span>
+            <span>来源: ${escapeHtml(item.source || '网页')}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderContent() {
+      const list = filteredItems();
+      const area = document.getElementById('contentArea');
+      if (list.length === 0) {
+        area.innerHTML = `<div class="empty">还没有匹配的灵感，说一句话、打一句话，或上传一张小说截图试试吧 ✨</div>`;
+        return;
+      }
+      if (state.view === 'grid') {
+        area.innerHTML = `<div class="grid">${list.map(cardHtml).join('')}</div>`;
+      } else if (state.view === 'board') {
+        area.innerHTML = `<div class="board">${CATS.map(cat => {
+          const sub = list.filter(i => i.category === cat);
+          return `
+            <div class="board-col">
+              <div class="board-col-header">
+                <span><span class="dot" style="background:${CAT_COLORS[cat]};margin-right:6px;"></span>${cat}</span>
+                <span style="color:var(--muted);font-size:12px;">${sub.length}</span>
+              </div>
+              ${sub.length ? sub.map(cardHtml).join('') : '<div style="font-size:12px;color:var(--muted);padding:10px 0;">暂无</div>'}
+            </div>
+          `;
+        }).join('')}</div>`;
+      } else {
+        const groups = {};
+        list.forEach(item => {
+          const day = (item.created_at || '未知日期').slice(0, 10);
+          (groups[day] = groups[day] || []).push(item);
+        });
+        area.innerHTML = Object.entries(groups).sort((a, b) => b[0].localeCompare(a[0])).map(([day, arr]) => `
+          <div class="timeline-group">
+            <div class="timeline-date">${day}（${arr.length} 条）</div>
+            <div class="grid">${arr.map(cardHtml).join('')}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function render() {
+      renderStats();
+      renderContent();
+      updateSyncBadge();
+      ['Grid', 'Board', 'Timeline'].forEach(v => {
+        const el = document.getElementById('view' + v);
+        el.style.borderColor = state.view === v.toLowerCase() ? 'var(--accent)' : 'var(--border)';
+      });
+    }
+
+    function previewClassify() {
+      const content = document.getElementById('inputContent').value.trim();
+      const preview = document.getElementById('autoPreview');
+      if (!content) { preview.textContent = '✨ 自动识别分类与题材标签'; return; }
+      if (state.composerCategory) { preview.textContent = `📌 将归入「${state.composerCategory}」`; return; }
+      const { category, tags } = smartClassify(content, document.getElementById('inputTitle').value);
+      preview.textContent = `✨ 预计归类：「${category}」 ${tags.map(t => '#' + t).join(' ')}`;
+    }
+
+    async function saveNew(sourceOverride = '') {
+      const contentEl = document.getElementById('inputContent');
+      const titleEl = document.getElementById('inputTitle');
+      const novelEl = document.getElementById('inputNovel');
+      const tagsEl = document.getElementById('inputTags');
+      const content = contentEl.value.trim();
+      if (!content) { showToast('请先输入、语音说一句或上传截图'); return; }
+
+      const { category: autoCat, tags: autoTags } = smartClassify(content, titleEl.value.trim());
+      const category = state.composerCategory || autoCat;
+      const userTags = tagsEl.value.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
+      const mergedTags = Array.from(new Set([...userTags, ...autoTags]));
+      const now = new Date().toISOString().slice(0, 19);
+
+      const item = {
+        id: Math.random().toString(36).slice(2, 10),
+        title: titleEl.value.trim() || content.split('\n')[0].slice(0, 28),
+        content,
+        category,
+        novel: novelEl.value.trim(),
+        status: '萌芽',
+        tags: mergedTags,
+        source: sourceOverride || (/iPhone|iPad|Android/i.test(navigator.userAgent) ? '手机' : '电脑'),
+        pinned: false,
+        created_at: now,
+        updated_at: now,
+      };
+      state.items.unshift(item);
+      saveLocal(true);
+      contentEl.value = '';
+      titleEl.value = '';
+      tagsEl.value = '';
+      previewClassify();
+      render();
+      showToast(`✅ 已自动归类到「${category}」`);
+      if (state.cfg.token) pushToGitHub(true);
+    }
+
+    window.setCategory = (id, category) => {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.category = category;
+      item.updated_at = new Date().toISOString().slice(0, 19);
+      saveLocal(true); render();
+      showToast(`已移动到「${category}」`);
+      if (state.cfg.token) pushToGitHub(true);
+    };
+
+    window.cycleStatus = (id) => {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      const idx = STATUSES.indexOf(item.status || '萌芽');
+      item.status = STATUSES[(idx + 1) % STATUSES.length];
+      item.updated_at = new Date().toISOString().slice(0, 19);
+      saveLocal(true); render();
+      if (state.cfg.token) pushToGitHub(true);
+    };
+
+    window.togglePin = (id) => {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      item.updated_at = new Date().toISOString().slice(0, 19);
+      saveLocal(true); render();
+      if (state.cfg.token) pushToGitHub(true);
+    };
+
+    window.copyItem = (id) => {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      navigator.clipboard?.writeText(`${item.title}\n${item.content}`);
+      showToast('已复制到剪贴板');
+    };
+
+    window.deleteItem = (id) => {
+      if (!confirm('确定删除这条灵感吗？')) return;
+      state.items = state.items.filter(i => i.id !== id);
+      saveLocal(true); render();
+      showToast('已删除');
+      if (state.cfg.token) pushToGitHub(true);
+    };
+
+    window.filterByNovel = (n) => { state.novel = state.novel === n ? '' : n; render(); };
+    window.filterByTag = (t) => { state.tag = state.tag === t ? '' : t; render(); };
+
+    // Voice capture
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('当前浏览器不支持网页语音，请使用手机键盘听写'); return; }
+      const btn = document.getElementById('btnVoice');
+      if (state.isRecording && state.recognition) { state.recognition.stop(); return; }
+      const rec = new SR();
+      rec.lang = 'zh-CN'; rec.continuous = true; rec.interimResults = true;
+      const input = document.getElementById('inputContent');
+      const base = input.value ? input.value + '\n' : '';
+      rec.onstart = () => { state.isRecording = true; btn.classList.add('recording'); btn.textContent = '⏹️ 停止录音'; };
+      rec.onresult = (e) => {
+        let t = '';
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        input.value = base + t;
+        previewClassify();
+      };
+      rec.onerror = () => showToast('语音识别中断，请检查麦克风权限');
+      rec.onend = () => { state.isRecording = false; btn.classList.remove('recording'); btn.textContent = '🎙️ 语音说一句'; };
+      state.recognition = rec;
+      rec.start();
+    }
+
+    // Browser OCR for novel screenshots (lazy-loaded Tesseract.js)
+    async function runOcr(file) {
+      const status = document.getElementById('ocrStatus');
+      status.style.display = 'block';
+      status.textContent = '🔍 正在加载中文图像识别引擎（首次需几秒，不占本机空间）…';
+      try {
+        if (!window.Tesseract) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+            s.onload = resolve; s.onerror = reject;
+            document.head.appendChild(s);
+          });
+        }
+        status.textContent = '📸 正在识别截图中的小说文字…';
+        const res = await window.Tesseract.recognize(file, 'chi_sim+eng', {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              status.textContent = `📸 识别进度：${Math.round((m.progress || 0) * 100)}%`;
+            }
+          }
+        });
+        const cleaned = (res.data.text || '')
+          .replace(/[ \t]+/g, '')
+          .replace(/\n{2,}/g, '\n')
+          .trim();
+        if (!cleaned) {
+          status.textContent = '⚠️ 未识别到清晰文字，建议直接把截图发给 AI 助手精准提炼';
+          return;
+        }
+        const box = document.getElementById('inputContent');
+        box.value = (box.value ? box.value + '\n' : '') + cleaned;
+        previewClassify();
+        status.textContent = '✅ 截图文字已提炼到输入框！你可以删掉不需要的段落后点「一键入库」';
+      } catch (e) {
+        status.textContent = '⚠️ 识别加载失败（请检查网络/代理），也可以直接把截图发给 AI 助手提炼入库';
+      }
+    }
+
+    // Event listeners
+    document.getElementById('composerCats').querySelectorAll('.pill').forEach(btn => {
+      btn.onclick = () => {
+        document.getElementById('composerCats').querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.composerCategory = btn.dataset.cat;
+        previewClassify();
+      };
+    });
+    document.getElementById('inputContent').oninput = previewClassify;
+    document.getElementById('inputContent').onkeydown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') saveNew();
+    };
+    document.getElementById('inputContent').addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const it of items) {
+        if (it.type.startsWith('image/')) {
+          e.preventDefault();
+          runOcr(it.getAsFile());
+          return;
+        }
+      }
+    });
+    document.getElementById('btnOcr').onclick = () => document.getElementById('ocrFileInput').click();
+    document.getElementById('ocrFileInput').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (f) runOcr(f);
+      e.target.value = '';
+    };
+    document.getElementById('btnVoice').onclick = toggleVoice;
+    document.getElementById('btnSave').onclick = () => saveNew();
+    document.getElementById('btnNextSpark').onclick = renderSpark;
+    document.getElementById('btnSyncNow').onclick = async () => {
+      if (!state.cfg.token) { openSettings(); return; }
+      if (state.dirty) await pushToGitHub(false);
+      else await pullFromGitHub(false);
+    };
+    document.getElementById('searchInput').oninput = (e) => { state.q = e.target.value; render(); };
+    document.getElementById('novelFilter').onchange = (e) => { state.novel = e.target.value; render(); };
+    document.getElementById('viewGrid').onclick = () => { state.view = 'grid'; render(); };
+    document.getElementById('viewBoard').onclick = () => { state.view = 'board'; render(); };
+    document.getElementById('viewTimeline').onclick = () => { state.view = 'timeline'; render(); };
+
+    // Settings modal
+    const modal = document.getElementById('settingsModal');
+    function openSettings() {
+      document.getElementById('cfgRepo').value = state.cfg.repo || 'MathewQaa/inspiration-vault-data';
+      document.getElementById('cfgToken').value = state.cfg.token || '';
+      modal.classList.add('open');
+    }
+    document.getElementById('btnSettings').onclick = openSettings;
+    document.getElementById('btnCloseSettings').onclick = () => modal.classList.remove('open');
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+    document.getElementById('btnSaveSettings').onclick = async () => {
+      state.cfg.repo = document.getElementById('cfgRepo').value.trim() || 'MathewQaa/inspiration-vault-data';
+      state.cfg.token = document.getElementById('cfgToken').value.trim();
+      localStorage.setItem(LS_CFG, JSON.stringify(state.cfg));
+      modal.classList.remove('open');
+      await pullFromGitHub(false);
+      renderSpark();
+    };
+    document.getElementById('btnExportJson').onclick = () => {
+      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `inspirations-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    };
+
+    // Init
+    loadLocal();
+    render();
+    renderSpark();
+    if (state.cfg.token) pullFromGitHub(true).then(() => renderSpark());
+  </script>
+</body>
+</html>

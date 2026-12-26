@@ -1,0 +1,9 @@
+{
+  "name": "灵感库 · 云端可视化创作中枢",
+  "short_name": "灵感库",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1118",
+  "theme_color": "#0e1118",
+  "description": "个人全云端 GitHub 私有同步可视化灵感库（支持安卓/iPhone/电脑）"
+}
