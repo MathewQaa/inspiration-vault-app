@@ -1,0 +1,94 @@
+{
+  "version": 73,
+  "compatibilityVersion": 70,
+  "categories": [
+    {
+      "id": "muse-cat-1",
+      "name": "Muse 灵感库",
+      "shortcuts": [
+        {
+          "id": "muse-android-clipboard",
+          "name": "存入 Muse（豆包剪贴板）",
+          "description": "复制豆包总结后一键后台静默存入 Muse（不打开网页）",
+          "method": "POST",
+          "url": "https://api.github.com/repos/MathewQaa/inspiration-vault-data/dispatches",
+          "headers": [
+            {
+              "id": "h1",
+              "key": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "id": "h2",
+              "key": "Authorization",
+              "value": "Bearer {{muse_github_token}}"
+            }
+          ],
+          "contentType": "application/json",
+          "bodyContent": "{\"event_type\":\"muse_sync\",\"client_payload\":{\"text\":\"{{muse_clipboard}}\",\"source\":\"豆包\"}}",
+          "requestBodyType": "custom_text",
+          "responseHandling": {
+            "uiType": "toast",
+            "successOutput": "message",
+            "successMessage": "✓ 已静默同步至 Muse（豆包）",
+            "failureOutput": "detailed"
+          },
+          "executionType": "app"
+        },
+        {
+          "id": "muse-android-share",
+          "name": "分享到 Muse（豆包）",
+          "description": "在豆包 App 点分享文本直接后台静默存入 Muse",
+          "method": "POST",
+          "url": "https://api.github.com/repos/MathewQaa/inspiration-vault-data/dispatches",
+          "headers": [
+            {
+              "id": "h3",
+              "key": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "id": "h4",
+              "key": "Authorization",
+              "value": "Bearer {{muse_github_token}}"
+            }
+          ],
+          "contentType": "application/json",
+          "bodyContent": "{\"event_type\":\"muse_sync\",\"client_payload\":{\"text\":\"{{muse_shared_text}}\",\"source\":\"豆包\"}}",
+          "requestBodyType": "custom_text",
+          "responseHandling": {
+            "uiType": "toast",
+            "successOutput": "message",
+            "successMessage": "✓ 已静默同步至 Muse（豆包）",
+            "failureOutput": "detailed"
+          },
+          "executionType": "app"
+        }
+      ]
+    }
+  ],
+  "variables": [
+    {
+      "id": "muse_github_token",
+      "key": "muse_github_token",
+      "type": "constant",
+      "value": "在这里填入你的GitHub_Token",
+      "title": "GitHub Token"
+    },
+    {
+      "id": "muse_clipboard",
+      "key": "muse_clipboard",
+      "type": "clipboard",
+      "jsonEncode": true,
+      "title": "剪贴板内容"
+    },
+    {
+      "id": "muse_shared_text",
+      "key": "muse_shared_text",
+      "type": "constant",
+      "shareSupport": "text",
+      "jsonEncode": true,
+      "title": "分享文本"
+    }
+  ]
+}
