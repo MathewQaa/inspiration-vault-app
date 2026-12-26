@@ -959,9 +959,13 @@
     <section class="composer" id="composerCard">
       <textarea id="inputContent" placeholder="记下此刻的灵感，或直接粘贴截图 / 豆包对话…"></textarea>
       <div class="meta-inputs">
-        <input class="mini-input" id="inputNovel" placeholder="关联作品" list="novelList" />
-        <datalist id="novelList"></datalist>
-        <input class="mini-input" id="inputTags" placeholder="标签（空格或逗号分隔）" />
+        <div style="display:flex;gap:6px;min-width:0;grid-column:1 / -1;">
+          <select class="mini-input" id="inputNovel" style="flex:1;min-width:0;padding:8px 10px;">
+            <option value="">关联书名（可选）</option>
+          </select>
+          <button class="ghost-btn" id="btnNewNovel" type="button" style="height:auto;padding:0 12px;border-radius:12px;font-size:13px;" title="新建书名">+ 新建书名</button>
+        </div>
+        <div style="grid-column:1 / -1;display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;" id="composerTagsPicker"></div>
       </div>
       <div class="composer-bar">
         <div class="pills" id="composerCats"></div>
@@ -1018,6 +1022,50 @@
     </div>
   </div>
 
+  <!-- New Book Name Modal (iOS PWA safe) -->
+  <div class="modal-bg" id="novelModal">
+    <div class="modal">
+      <h3>新建书名 / 作品</h3>
+      <input class="mini-input" id="newNovelInput" placeholder="输入书名，例如：雨夜书局" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+        <button class="pill" id="btnCloseNovel" type="button">取消</button>
+        <button class="save-btn" id="btnSaveNovel" type="button">创建并选中</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Tag Modal -->
+  <div class="modal-bg" id="tagModal">
+    <div class="modal">
+      <h3>新建标签</h3>
+      <input class="mini-input" id="newTagInput" placeholder="输入标签名，例如：反转、悬疑" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+        <button class="pill" id="btnCloseTag" type="button">取消</button>
+        <button class="save-btn" id="btnSaveTag" type="button">创建并选中</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Inspiration Modal -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3>编辑灵感</h3>
+      <textarea id="editContent" style="min-height:110px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;"></textarea>
+      <div style="display:flex;gap:8px;">
+        <select class="mini-input" id="editCat" style="flex:1;"></select>
+        <div style="display:flex;gap:6px;flex:1.4;min-width:0;">
+          <select class="mini-input" id="editNovel" style="flex:1;min-width:0;"></select>
+          <button class="ghost-btn" id="btnEditNewNovel" type="button" style="height:auto;padding:0 10px;border-radius:12px;">+ 书名</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="editTagsPicker"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+        <button class="pill" id="btnCloseEdit" type="button">取消</button>
+        <button class="save-btn" id="btnSaveEdit" type="button">保存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings & Doubao Integration Modal -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
@@ -1063,13 +1111,30 @@
       '人物': ['人设','性格','外貌','人物','反差'],
       '点子': ['点子','想法','创意','灵感','如果'],
     };
-    const LS_ITEMS = 'iv_items_v2', LS_CFG = 'iv_github_cfg_v2', LS_DIRTY = 'iv_dirty_v2', FILE_PATH = 'data/inspirations.json';
+    const LS_ITEMS = 'iv_items_v2', LS_CFG = 'iv_github_cfg_v2', LS_DIRTY = 'iv_dirty_v2', LS_NOVELS = 'iv_novels_v1', LS_TAGS = 'iv_tags_v1', FILE_PATH = 'data/inspirations.json';
+    const PRESET_TAGS = ['反转', '伏笔', '悬疑', '开场', '高潮', '结局', '反差', '主角', '反派', '台词', '世界观', '情感'];
+    const AUTO_TAG_RULES = {
+      '反转': ['反转', '意外', '没想到', '其实', '真相'],
+      '伏笔': ['伏笔', '暗示', '埋线', '线索', '铺垫'],
+      '悬疑': ['悬疑', '神秘', '失踪', '诡异', '推理', '谜'],
+      '开场': ['开场', '开头', '第一幕', '偶遇', '序章'],
+      '结局': ['结局', '尾声', '收尾', '最终', '大结局'],
+      '反差': ['反差', '表面', '实际上', '看似', '双重'],
+      '主角': ['主角', '男主', '女主'],
+      '反派': ['反派', '幕后', '黑手', 'BOSS'],
+      '台词': ['“', '「', '台词', '说道', '语录'],
+      '世界观': ['世界观', '法则', '规则', '体系', '年代'],
+      '情感': ['遗憾', '爱', '孤独', '救赎', '温柔', '泪'],
+      '豆包': ['豆包'],
+      'Gemini': ['Gemini', 'gemini'],
+    };
 
     const state = {
-      items: [], sha: null, dirty: false,
+      items: [], novels: [], customTags: [], sha: null, dirty: false,
       cfg: { repo: 'MathewQaa/inspiration-vault-data', token: '' },
       category: '全部', novel: '', tag: '', q: '', view: 'grid', composerCat: '',
-      rec: null, recording: false,
+      selectedTags: [], editSelectedTags: [], tagTarget: 'composer',
+      rec: null, recording: false, editingId: null, novelTarget: 'composer',
     };
 
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1096,8 +1161,49 @@
     function loadLocal() {
       try { const c = JSON.parse(localStorage.getItem(LS_CFG) || 'null'); if (c?.repo) state.cfg = c; } catch {}
       try { const it = JSON.parse(localStorage.getItem(LS_ITEMS) || 'null'); if (Array.isArray(it)) state.items = it; } catch {}
+      try { const nv = JSON.parse(localStorage.getItem(LS_NOVELS) || 'null'); if (Array.isArray(nv)) state.novels = nv; } catch {}
+      try { const tg = JSON.parse(localStorage.getItem(LS_TAGS) || 'null'); if (Array.isArray(tg)) state.customTags = tg; } catch {}
       state.dirty = localStorage.getItem(LS_DIRTY) === '1';
     }
+    function allNovels() {
+      const s = new Set(state.novels.filter(Boolean));
+      state.items.forEach(i => { if (i.novel) s.add(i.novel); });
+      return Array.from(s).sort();
+    }
+    function allAvailableTags() {
+      const freq = {};
+      state.items.forEach(i => (i.tags || []).forEach(t => { if (t) freq[t] = (freq[t] || 0) + 1; }));
+      const fromItems = Object.entries(freq).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      return Array.from(new Set([...state.customTags, ...fromItems, ...PRESET_TAGS]));
+    }
+    function autoDetectTags(text) {
+      const t = String(text || '');
+      if (!t.trim()) return [];
+      const found = new Set((t.match(/#([\u4e00-\u9fff\w-]+)/g) || []).map(x => x.slice(1)));
+      for (const [tag, kws] of Object.entries(AUTO_TAG_RULES)) {
+        if (kws.some(k => t.includes(k))) found.add(tag);
+      }
+      allAvailableTags().forEach(tag => { if (tag.length >= 2 && t.includes(tag)) found.add(tag); });
+      return Array.from(found).slice(0, 4);
+    }
+    function renderComposerTagPicker() {
+      const box = document.getElementById('composerTagsPicker');
+      if (!box) return;
+      const detected = autoDetectTags(document.getElementById('inputContent').value);
+      const pool = Array.from(new Set([...state.selectedTags, ...detected, ...allAvailableTags()])).slice(0, 18);
+      box.innerHTML = pool.map(t => {
+        const isSel = state.selectedTags.includes(t);
+        const isAuto = !isSel && detected.includes(t);
+        const cls = isSel ? 'tag active' : 'tag';
+        const style = isAuto ? 'border:1px dashed rgba(155,137,226,0.55);color:#d8ceff;' : '';
+        return `<span class="${cls}" style="${style}" onclick="toggleComposerTag('${esc(t)}')">${isAuto ? '✨' : ''}#${esc(t)}</span>`;
+      }).join('') + `<button class="ghost-btn" type="button" onclick="openTagModal('composer')" style="height:26px;padding:0 10px;font-size:12px;">+ 标签</button>`;
+    }
+    window.toggleComposerTag = (t) => {
+      if (state.selectedTags.includes(t)) state.selectedTags = state.selectedTags.filter(x => x !== t);
+      else state.selectedTags.push(t);
+      renderComposerTagPicker();
+    };
     function saveLocal(dirty = true) {
       localStorage.setItem(LS_ITEMS, JSON.stringify(state.items));
       if (dirty) { state.dirty = true; localStorage.setItem(LS_DIRTY, '1'); }
@@ -1170,6 +1276,7 @@
     function updateHint() {
       const t = document.getElementById('inputContent').value.trim();
       document.getElementById('autoHint').textContent = (!t || state.composerCat) ? '' : `→ ${classify(t)}`;
+      renderComposerTagPicker();
     }
 
     function filtered() {
@@ -1190,6 +1297,7 @@
           <div class="card-hd">
             <div class="card-cat"><span class="dot" style="background:${col}"></span>${esc(i.category)}${i.novel?` <span style="color:var(--muted);cursor:pointer;margin-left:5px;" onclick="toggleNovel('${esc(i.novel)}')">· ${esc(i.novel)}</span>`:''}</div>
             <div>
+              <button class="icon-sm" onclick="openEdit('${i.id}')" title="编辑内容、书名与标签">✎</button>
               <button class="icon-sm ${i.pinned?'pinned':''}" onclick="togglePin('${i.id}')" title="置顶">★</button>
               <button class="icon-sm" onclick="delItem('${i.id}')" title="删除">✕</button>
             </div>
@@ -1218,9 +1326,10 @@
       tabs.innerHTML = ['全部', ...CATS].map(c => `<button class="tab ${state.category===c?'active':''}" data-c="${c}">${c} ${cnt[c]||0}</button>`).join('');
       tabs.querySelectorAll('button').forEach(b => b.onclick = () => { state.category = b.dataset.c; render(); });
 
-      const ns = Array.from(novels).sort();
-      document.getElementById('novelFilter').innerHTML = `<option value="">全部作品</option>` + ns.map(n => `<option value="${esc(n)}" ${state.novel===n?'selected':''}>${esc(n)}</option>`).join('');
-      document.getElementById('novelList').innerHTML = ns.map(n => `<option value="${esc(n)}"></option>`).join('');
+      const ns = allNovels();
+      const prevCompNovel = document.getElementById('inputNovel').value;
+      document.getElementById('novelFilter').innerHTML = `<option value="">全部作品</option>` + ns.map(n => `<option value="${esc(n)}" ${state.novel===n?'selected':''}>${esc(n)}</option>`).join('') + `<option value="__NEW__">+ 新建书名…</option>`;
+      document.getElementById('inputNovel').innerHTML = `<option value="">关联书名（可选）</option>` + ns.map(n => `<option value="${esc(n)}" ${prevCompNovel===n?'selected':''}>${esc(n)}</option>`).join('');
 
       const tb = document.getElementById('tagsBar');
       tb.innerHTML = Object.entries(tmap).sort((a,b)=>b[1]-a[1]).slice(0,24).map(([t]) =>
@@ -1228,6 +1337,7 @@
       ).join('');
 
       const list = filtered(), area = document.getElementById('contentArea');
+      renderComposerTagPicker();
       if (!list.length) { area.innerHTML = `<div class="empty">还没有灵感，点底部「拍照识图」或「语音记录」立刻开始</div>`; updateSyncIcon(); return; }
       if (state.view === 'grid') area.innerHTML = `<div class="grid">${list.map(cardHtml).join('')}</div>`;
       else if (state.view === 'board') {
@@ -1339,10 +1449,10 @@
         updateHint();
         return;
       }
-      const tags = document.getElementById('inputTags').value.split(/[,，\s]+/).filter(Boolean);
+      const tags = Array.from(new Set([...state.selectedTags, ...autoDetectTags(raw)]));
       if (addItem(raw, tags)) {
         box.value = '';
-        document.getElementById('inputTags').value = '';
+        state.selectedTags = [];
         updateHint();
       }
     }
@@ -1443,10 +1553,8 @@
         if (!txt) { toast('剪贴板为空'); return; }
         const box = document.getElementById('inputContent');
         box.value = (box.value ? box.value + '\n' : '') + txt;
-        const tagInput = document.getElementById('inputTags');
-        if (/豆包/.test(txt) && !tagInput.value.includes('豆包')) {
-          tagInput.value = (tagInput.value ? tagInput.value + ' ' : '') + '豆包';
-        }
+        if (/豆包/.test(txt) && !state.selectedTags.includes('豆包')) state.selectedTags.push('豆包');
+        if (/Gemini/i.test(txt) && !state.selectedTags.includes('Gemini')) state.selectedTags.push('Gemini');
         updateHint();
         toast('已粘贴内容，点「存入」即可归档');
       } catch {
@@ -1473,7 +1581,124 @@
     document.getElementById('inputContent').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') saveNew(); };
     document.getElementById('btnSave').onclick = saveNew;
     document.getElementById('searchInput').oninput = e => { state.q = e.target.value; render(); };
-    document.getElementById('novelFilter').onchange = e => { state.novel = e.target.value; render(); };
+    document.getElementById('novelFilter').onchange = e => {
+      if (e.target.value === '__NEW__') { e.target.value = state.novel; openNovelModal('filter'); return; }
+      state.novel = e.target.value; render();
+    };
+
+    // New Book Name Modal
+    const novelModal = document.getElementById('novelModal');
+    function openNovelModal(target = 'composer') {
+      state.novelTarget = target;
+      const inp = document.getElementById('newNovelInput');
+      inp.value = '';
+      novelModal.classList.add('open');
+      setTimeout(() => inp.focus(), 60);
+    }
+    function saveNewNovel() {
+      const name = document.getElementById('newNovelInput').value.trim().replace(/^[《「“]|[》」”]$/g, '');
+      if (!name) { toast('请输入书名'); return; }
+      if (!state.novels.includes(name)) {
+        state.novels.push(name);
+        localStorage.setItem(LS_NOVELS, JSON.stringify(state.novels));
+      }
+      novelModal.classList.remove('open');
+      render();
+      if (state.novelTarget === 'edit') {
+        fillEditNovelSelect(name);
+      } else if (state.novelTarget === 'filter') {
+        state.novel = name;
+        render();
+      } else {
+        document.getElementById('inputNovel').value = name;
+      }
+      toast(`已新建书名「${name}」`);
+    }
+    document.getElementById('btnNewNovel').onclick = () => openNovelModal('composer');
+    document.getElementById('btnEditNewNovel').onclick = () => openNovelModal('edit');
+    document.getElementById('btnCloseNovel').onclick = () => novelModal.classList.remove('open');
+    document.getElementById('btnSaveNovel').onclick = saveNewNovel;
+    document.getElementById('newNovelInput').onkeydown = e => { if (e.key === 'Enter') saveNewNovel(); };
+    novelModal.onclick = e => { if (e.target === novelModal) novelModal.classList.remove('open'); };
+
+    // New Tag Modal
+    const tagModal = document.getElementById('tagModal');
+    window.openTagModal = (target = 'composer') => {
+      state.tagTarget = target;
+      const inp = document.getElementById('newTagInput');
+      inp.value = '';
+      tagModal.classList.add('open');
+      setTimeout(() => inp.focus(), 60);
+    };
+    function saveNewTag() {
+      const name = document.getElementById('newTagInput').value.trim().replace(/^#/, '');
+      if (!name) { toast('请输入标签名'); return; }
+      if (!state.customTags.includes(name)) {
+        state.customTags.unshift(name);
+        localStorage.setItem(LS_TAGS, JSON.stringify(state.customTags));
+      }
+      if (state.tagTarget === 'edit') {
+        if (!state.editSelectedTags.includes(name)) state.editSelectedTags.push(name);
+        renderEditTagPicker();
+      } else {
+        if (!state.selectedTags.includes(name)) state.selectedTags.push(name);
+        renderComposerTagPicker();
+      }
+      tagModal.classList.remove('open');
+      toast(`已添加标签 #${name}`);
+    }
+    document.getElementById('btnCloseTag').onclick = () => tagModal.classList.remove('open');
+    document.getElementById('btnSaveTag').onclick = saveNewTag;
+    document.getElementById('newTagInput').onkeydown = e => { if (e.key === 'Enter') saveNewTag(); };
+    tagModal.onclick = e => { if (e.target === tagModal) tagModal.classList.remove('open'); };
+
+    // Edit Inspiration Modal
+    const editModal = document.getElementById('editModal');
+    function fillEditNovelSelect(selected = '') {
+      const ns = allNovels();
+      document.getElementById('editNovel').innerHTML = `<option value="">不关联书名</option>` + ns.map(n => `<option value="${esc(n)}" ${selected===n?'selected':''}>${esc(n)}</option>`).join('');
+    }
+    function renderEditTagPicker() {
+      const box = document.getElementById('editTagsPicker');
+      const pool = Array.from(new Set([...state.editSelectedTags, ...allAvailableTags()])).slice(0, 20);
+      box.innerHTML = pool.map(t =>
+        `<span class="tag ${state.editSelectedTags.includes(t)?'active':''}" onclick="toggleEditTag('${esc(t)}')">#${esc(t)}</span>`
+      ).join('') + `<button class="ghost-btn" type="button" onclick="openTagModal('edit')" style="height:26px;padding:0 10px;font-size:12px;">+ 标签</button>`;
+    }
+    window.toggleEditTag = (t) => {
+      if (state.editSelectedTags.includes(t)) state.editSelectedTags = state.editSelectedTags.filter(x => x !== t);
+      else state.editSelectedTags.push(t);
+      renderEditTagPicker();
+    };
+    window.openEdit = (id) => {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      state.editingId = id;
+      document.getElementById('editContent').value = item.content || '';
+      document.getElementById('editCat').innerHTML = CATS.map(c => `<option value="${c}" ${item.category===c?'selected':''}>${c}</option>`).join('');
+      fillEditNovelSelect(item.novel || '');
+      state.editSelectedTags = [...(item.tags || [])];
+      renderEditTagPicker();
+      editModal.classList.add('open');
+    };
+    document.getElementById('btnCloseEdit').onclick = () => editModal.classList.remove('open');
+    editModal.onclick = e => { if (e.target === editModal) editModal.classList.remove('open'); };
+    document.getElementById('btnSaveEdit').onclick = () => {
+      const item = state.items.find(x => x.id === state.editingId);
+      if (!item) return;
+      const c = document.getElementById('editContent').value.trim();
+      if (!c) { toast('内容不能为空'); return; }
+      item.content = c;
+      item.title = c.slice(0, 24);
+      item.category = document.getElementById('editCat').value;
+      item.novel = document.getElementById('editNovel').value;
+      item.tags = [...state.editSelectedTags];
+      item.updated_at = new Date().toISOString().slice(0, 19);
+      editModal.classList.remove('open');
+      saveLocal(true); render();
+      toast('已保存修改');
+      if (state.cfg.token) push(true);
+    };
     document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
       state.view = b.dataset.v;
       document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('active', x === b));
