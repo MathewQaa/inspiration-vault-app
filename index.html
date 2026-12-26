@@ -1270,10 +1270,77 @@
       return true;
     }
 
+    function findByVoice(kw) {
+      const k = String(kw || '').replace(/[「」《》“”"'\s]/g, '').trim().toLowerCase();
+      if (!k) return null;
+      if (/^(刚才|最新|上一条|最后一条|这条|那条)$/.test(k)) return state.items[0] || null;
+      return state.items.find(i => [i.title, i.content, i.novel, ...(i.tags || [])].join(' ').toLowerCase().includes(k)) || null;
+    }
+
+    function tryVoiceCommand(raw) {
+      const text = String(raw || '').trim().replace(/[。！!？?]$/, '');
+      if (!text) return false;
+
+      // 1. 语音删除：删除关于XX / 删除刚才那条
+      const mDel = text.match(/^(?:帮我)?(?:删除|删掉|移除)(?:关于)?(.+?)(?:的那条|这条|那条|的灵感|灵感)?$/);
+      if (mDel) {
+        const target = findByVoice(mDel[1]);
+        if (!target) { toast(`没找到包含「${mDel[1]}」的灵感`); return true; }
+        state.items = state.items.filter(x => x.id !== target.id);
+        saveLocal(true); render();
+        toast(`已语音删除「${target.title.slice(0, 12)}」`);
+        if (state.cfg.token) push(true);
+        return true;
+      }
+
+      // 2. 语音加标签：给XX加标签YY
+      const mTag = text.match(/^(?:帮我)?(?:给|为)(.+?)(?:加上|添加|打上|加)(?:标签)?\s*(.+)$/);
+      if (mTag) {
+        const target = findByVoice(mTag[1]);
+        if (!target) { toast(`没找到包含「${mTag[1]}」的灵感`); return true; }
+        const newTags = mTag[2].split(/[、,，\s和与]+/).map(x => x.replace(/^#/, '').trim()).filter(Boolean);
+        target.tags = Array.from(new Set([...(target.tags || []), ...newTags]));
+        target.updated_at = new Date().toISOString().slice(0, 19);
+        saveLocal(true); render();
+        toast(`已为「${target.title.slice(0, 10)}」打标 #${newTags.join(' #')}`);
+        if (state.cfg.token) push(true);
+        return true;
+      }
+
+      // 3. 语音修改分类或内容：把XX改成YY / 修改XX为YY
+      const mMod = text.match(/^(?:帮我)?(?:把|将|修改|改一下)(.+?)(?:改成|改为|修改为|修改成|换成)(.+)$/);
+      if (mMod) {
+        const target = findByVoice(mMod[1]);
+        if (!target) { toast(`没找到包含「${mMod[1]}」的灵感`); return true; }
+        const val = mMod[2].trim();
+        const catHit = CATS.find(c => val === c || val === c + '分类');
+        if (catHit) {
+          target.category = catHit;
+          toast(`已将「${target.title.slice(0, 10)}」改至「${catHit}」`);
+        } else {
+          target.content = val;
+          target.title = val.slice(0, 24);
+          toast(`已语音修改「${target.title.slice(0, 12)}」`);
+        }
+        target.updated_at = new Date().toISOString().slice(0, 19);
+        saveLocal(true); render();
+        if (state.cfg.token) push(true);
+        return true;
+      }
+      return false;
+    }
+
     function saveNew() {
       const box = document.getElementById('inputContent');
+      const raw = box.value.trim();
+      if (!raw) return;
+      if (tryVoiceCommand(raw)) {
+        box.value = '';
+        updateHint();
+        return;
+      }
       const tags = document.getElementById('inputTags').value.split(/[,，\s]+/).filter(Boolean);
-      if (addItem(box.value, tags)) {
+      if (addItem(raw, tags)) {
         box.value = '';
         document.getElementById('inputTags').value = '';
         updateHint();
