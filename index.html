@@ -547,22 +547,22 @@
     const CATS = ['点子', '金句', '剧情', '名字', '设定', '人物'];
     const CAT_COL = { '点子':'var(--idea)','金句':'var(--quote)','剧情':'var(--plot)','名字':'var(--name)','设定':'var(--world)','人物':'var(--char)' };
     const RULES = {
-      '名字': ['名字','命名','人名','书名','店名','取名','代号','叫做','叫作'],
-      '剧情': ['剧情','情节','主角','反派','故事','转折','结局','反转','伏笔','冲突'],
-      '金句': ['金句','句子','台词','语录','比喻','摘录'],
-      '设定': ['世界观','设定','规则','体系','法则','背景'],
-      '人物': ['人设','性格','外貌','人物','反差','角色'],
-      '点子': ['点子','想法','创意','灵感','如果'],
+      '名字': ['名字','命名','人名','书名','店名','取名','代号','叫做','叫作','称号'],
+      '剧情': ['剧情','情节','故事','转折','结局','反转','伏笔','冲突','名场面','主线','桥段','危机','高潮','悬念','戏码'],
+      '金句': ['金句','句子','台词','语录','比喻','摘录','名言'],
+      '设定': ['世界观','设定','规则','体系','法则','机制','背景','体制','制度','架构','政体','政党','派系','阵营','势力','格局','双轨','行政','时间观','数据','产能','生态','防御','净化','储备'],
+      '人物': ['人设','性格','外貌','人物','反差','角色','主角','配角','男主','女主','众生相','前辈','出身','身份','经历'],
+      '点子': ['点子','想法','创意','灵感','如果','脑洞','构想'],
     };
     const SECTION_SYNONYMS = {
-      '点子': ['点子','创意','脑洞','灵感'],
-      '金句': ['金句','台词','语录','摘录'],
-      '剧情': ['剧情','剧情思考','情节','主线','大纲','伏笔','反转'],
-      '名字': ['名字','命名','人名','地名','书名'],
-      '设定': ['设定','世界观','故事背景','背景','规则','体系'],
-      '人物': ['人物','角色','人设','反派'],
+      '点子': ['点子','创意','脑洞','灵感','核心创意','立意','构想'],
+      '金句': ['金句','台词','语录','摘录','经典对话','句子','名言'],
+      '剧情': ['剧情','剧情思考','情节','主线','大纲','冲突','伏笔','反转','故事线','桥段','名场面','事件','戏码'],
+      '名字': ['名字','命名','人名','地名','书名','组织名','称号','代号'],
+      '设定': ['设定','世界观','故事背景','背景','规则','体系','机制','历史背景','地理','势力','阵营','派系','政党','体制','架构','行政','数据','资料','考据','参考'],
+      '人物': ['人物','角色','人设','主要人物','配角','反派','人物关系','主角','众生相','群像'],
     };
-    const PRESET_TAGS = ['反转', '伏笔', '悬疑', '开场', '结局', '反差', '主角', '反派', '台词', '世界观', '故事背景', '情感'];
+    const PRESET_TAGS = ['反转', '伏笔', '悬疑', '开场', '结局', '反差', '主角', '反派', '台词', '世界观', '故事背景', '情感', '派系', '名场面'];
     const AUTO_TAG_RULES = {
       '反转': ['反转','意外','没想到','其实','真相'],
       '伏笔': ['伏笔','暗示','埋线','线索'],
@@ -573,12 +573,42 @@
       '主角': ['主角','男主','女主'],
       '反派': ['反派','幕后','黑手'],
       '台词': ['“','「','台词','语录'],
-      '世界观': ['世界观','法则','规则','体系'],
-      '故事背景': ['故事背景','年代','架空','老城'],
+      '世界观': ['世界观','法则','规则','体系','体制','架构','格局'],
+      '故事背景': ['故事背景','年代','架空','老城','历史背景','民国'],
+      '名场面': ['名场面','桥段','冲突'],
+      '派系': ['政党','派系','阵营','势力','议政会','组阁'],
       '情感': ['遗憾','孤独','救赎','温柔'],
       '豆包': ['豆包'],
       'Gemini': ['Gemini','gemini'],
     };
+    const T2S_MAP = {
+      '設':'设','劇':'剧','觀':'观','體':'体','係':'系','構':'构','規':'规','則':'则','歷':'历','勢':'势',
+      '黨':'党','員':'员','務':'务','雙':'双','軌':'轨','轉':'转','結':'结','衝':'冲','動':'动','語':'语',
+      '錄':'录','臺':'台','詞':'词','創':'创','靈':'灵','腦':'脑','義':'义','網':'网','統':'统','機':'机',
+      '職':'职','權':'权','資':'资','據':'据','數':'数','場':'场','經':'经','戰':'战','關':'关','際':'际',
+      '異':'异','類':'类','進':'进','導':'导','與':'与','為':'为','們':'们','這':'这','個':'个','書':'书',
+      '題':'题','標':'标','籤':'签','總':'总','歸':'归','納':'纳','獨':'独','寫':'写','檔':'档','認':'认',
+      '變':'变','淨':'净','煉':'炼','實':'实','壓':'压','決':'决','執':'执','穩':'稳','層':'层','週':'周',
+      '長':'长','種':'种','節':'节','議':'议','選':'选','禦':'御','雜':'杂','說':'说','話':'话','裡':'里',
+      '讓':'让','給':'给','還':'还','點':'点','線':'线','頁':'页','頭':'头','終':'终','懸':'悬','詭':'诡',
+      '謎':'谜','跡':'迹','錯':'错','遺':'遗','溫':'温','贖':'赎','隱':'隐','顯':'显','卻':'却','並':'并',
+      '從':'从','將':'将','應':'应','該':'该','過':'过','氣':'气','藝':'艺','術':'术','學':'学','國':'国',
+      '傳':'传','營':'营','業':'业','產':'产','現':'现','對':'对','採':'采','儲':'储','備':'备','強':'强',
+      '傾':'倾','兩':'两','開':'开','門':'门','問':'问','間':'间','時':'时','東':'东','輪':'轮','來':'来',
+      '後':'后','無':'无','發':'发','當':'当','於':'于','會':'会','眾':'众','條':'条',
+    };
+    const toSimp = s => String(s || '').replace(/[^\x00-\x7F]/g, ch => T2S_MAP[ch] || ch);
+    function extractBookTitle(line) {
+      const s = toSimp(String(line || '').trim());
+      const re = /《([^》]{1,24})》/g;
+      let m;
+      while ((m = re.exec(s))) {
+        const prefix = s.slice(Math.max(0, m.index - 6), m.index);
+        if (/(?:对标|类似|参考|例如|包括|比如|像)/.test(prefix)) continue;
+        return m[1].trim();
+      }
+      return '';
+    }
 
     const LS_ITEMS = 'iv_items_v2', LS_CFG = 'iv_github_cfg_v2', LS_DIRTY = 'iv_dirty_v2', LS_NOVELS = 'iv_novels_v1', LS_TAGS = 'iv_tags_v1', LS_THEME = 'iv_theme_v1', FILE_PATH = 'data/inspirations.json';
 
@@ -610,11 +640,18 @@
       applyTheme(next);
     };
 
-    function classify(text) {
+    function classify(text, title = '') {
+      const tSimp = toSimp(text);
+      const titleSimp = toSimp(title || String(text || '').split('\n')[0] || '');
       const sc = Object.fromEntries(CATS.map(c => [c, 0]));
-      for (const [c, kws] of Object.entries(RULES)) kws.forEach(k => { if (text.includes(k)) sc[c] += 2; });
-      if ((text.includes('“') || text.includes('「')) && text.length <= 80) sc['金句'] += 3;
-      if (/叫[《「“]?[\u4e00-\u9fff]{1,10}/.test(text)) sc['名字'] += 3;
+      for (const [c, kws] of Object.entries(RULES)) {
+        kws.forEach(k => {
+          if (titleSimp.includes(k)) sc[c] += 4;
+          else if (tSimp.includes(k)) sc[c] += 2;
+        });
+      }
+      if ((text.includes('“') || text.includes('「')) && text.length <= 90) sc['金句'] += 3;
+      if (/叫[《「“]?[\u4e00-\u9fff]{1,10}/.test(tSimp)) sc['名字'] += 3;
       let best = '点子', max = 0;
       for (const [c, v] of Object.entries(sc)) if (v > max) { max = v; best = c; }
       return best;
@@ -651,10 +688,11 @@
     function autoDetectTags(text) {
       const t = String(text || '');
       if (!t.trim()) return [];
+      const tSimp = toSimp(t);
       const found = new Set((t.match(/#([\u4e00-\u9fff\w-]+)/g) || []).map(x => x.slice(1)));
-      for (const [tag, kws] of Object.entries(AUTO_TAG_RULES)) if (kws.some(k => t.includes(k))) found.add(tag);
-      allAvailableTags().forEach(tag => { if (tag.length >= 2 && t.includes(tag)) found.add(tag); });
-      return Array.from(found).slice(0, 5);
+      for (const [tag, kws] of Object.entries(AUTO_TAG_RULES)) if (kws.some(k => tSimp.includes(k))) found.add(tag);
+      allAvailableTags().forEach(tag => { if (tag.length >= 2 && tSimp.includes(toSimp(tag))) found.add(tag); });
+      return Array.from(found).slice(0, 6);
     }
 
     // GitHub Sync
@@ -701,46 +739,93 @@
 
     // Client-side smart multi-section splitter (for pasting long Doubao/Gemini summaries directly)
     function mapSecCat(h) {
-      const clean = h.replace(/^[一二三四五六七八九十\d]+[.、)）\s]*/, '').replace(/[【】\[\]\*：:\s]+/g, '');
+      const clean = toSimp(h).replace(/^[一二三四五六七八九十\d]+[.、)）\s]*/, '').replace(/[【】\[\]\*：:\s]+/g, '');
       for (const [cat, kws] of Object.entries(SECTION_SYNONYMS)) {
         for (const kw of kws) if (clean.includes(kw)) return { cat, extra: kw !== cat ? kw : null };
       }
       return null;
     }
+    const DOT_CAT_RE = /^(?:[-*•]\s*|\d+[.、)）]\s*)?(?:\*\*)?([\u4e00-\u9fffA-Za-z]{2,8})(?:\*\*)?\s*[·•・|｜/／]\s*(.{1,40})\s*$/;
+    const CN_NUM_RE = /^(?:\*\*)?(?:[一二三四五六七八九十百]+[、.．]|[（(][一二三四五六七八九十]+[）)])(?:\*\*)?\s*(.{2,40}?)(?:\*\*)?\s*$/;
+    const ARABIC_NUM_RE = /^(?:\*\*)?\d+[、.．)）](?:\*\*)?\s*(?:\*\*)?([^\n。！？]{2,32}?)(?:\*\*)?\s*$/;
+    const AI_PREAMBLE_RE = /^(?:明白|好的|收到|没问题|当然|了解|已为您|我把我们|以下是|下面为您|为您整理|这是为您|关于《|好的，|明白，|这里为您|下面把)/;
+    const AI_EPILOGUE_RE = /^(?:以上(?:内容|要素|设定|要点|总结)?|这些(?:要素|内容|设定|要点)|希望这些|如果你需要|如需进一步|随时告诉我|已完整整合|已为您整理)/;
+    const DOC_TITLE_RE = /^《([^》]{1,24})》.*(?:总结|设定|大纲|整理|归纳|备忘|笔记|汇总|档案|梳理|合集)\s*$/;
+
     function trySplitComplexText(raw) {
       const lines = raw.split(/\r?\n/);
-      let hasMulti = 0;
-      lines.forEach(l => { if (/^\s*#{1,3}\s+/.test(l) || /^\s*(?:[-*•]\s*|\d+[.、)）]\s*)?[【\[]/.test(l)) hasMulti++; });
-      if (hasMulti < 2) return null;
+      let dotHits = 0, cnHits = 0, mdHits = 0, arHits = 0;
+      lines.forEach(l => {
+        const s = l.trim();
+        const md = s.match(DOT_CAT_RE);
+        if (md && mapSecCat(md[1])) dotHits++;
+        if (CN_NUM_RE.test(s)) cnHits++;
+        if (/^#{1,3}\s+/.test(s) || /^(?:[-*•]\s*|\d+[.、)）]\s*)?[【\[]/.test(s)) mdHits++;
+        if (ARABIC_NUM_RE.test(s)) arHits++;
+      });
+      if (dotHits < 2 && cnHits < 2 && mdHits < 2 && arHits < 3) return null;
 
-      let novel = document.getElementById('inputNovel').value;
+      let novel = toSimp(document.getElementById('inputNovel').value || '');
       const sharedTags = [...state.selectedTags];
-      let secCat = null, secTag = null, cur = null;
+      let secCat = null, secTag = null, cur = null, seenFirst = false;
       const out = [];
       const flush = () => {
         if (!cur) return;
+        while (cur.lines.length && !cur.lines[cur.lines.length - 1].trim()) cur.lines.pop();
+        if (cur.lines.length >= 2 && AI_EPILOGUE_RE.test(toSimp(cur.lines[cur.lines.length - 1].trim()))) cur.lines.pop();
         const body = cur.lines.join('\n').trim();
         if (!body && !cur.title) { cur = null; return; }
         const full = cur.title && body && !body.startsWith(cur.title) ? `${cur.title}\n${body}` : (body || cur.title);
         const foundTags = (full.match(/#([\u4e00-\u9fff\w-]+)/g) || []).map(x => x.slice(1));
         const cleaned = full.replace(/(?:\s*#[\u4e00-\u9fff\w-]+)+$/gm, '').trim();
-        const tags = Array.from(new Set([...sharedTags, ...(cur.secTag ? [cur.secTag] : []), ...foundTags].filter(Boolean)));
-        out.push({ title: (cur.title || cleaned.split('\n')[0]).slice(0, 28), content: cleaned, category: cur.cat || classify(cleaned), novel, tags });
+        const autoT = autoDetectTags(cleaned);
+        const tags = Array.from(new Set([...sharedTags, ...(cur.secTag ? [cur.secTag] : []), ...(cur.subTag ? [cur.subTag] : []), ...foundTags, ...autoT].filter(Boolean))).slice(0, 6);
+        const title = (cur.title || cleaned.split('\n')[0]).slice(0, 28).trim();
+        out.push({ title, content: cleaned, category: cur.cat || classify(cleaned, title), novel, tags });
         cur = null;
       };
       for (const rl of lines) {
         const s = rl.trim();
-        const mn = s.match(/^(?:作品|小说|关联作品|书名)\s*[:：]\s*[《「“]?([^》」”]+)[》」”]?$/);
+        const sSimp = toSimp(s);
+        if (s === '---' || s === '***') continue;
+        const mn = sSimp.match(/^(?:作品|小说|关联作品|书名)\s*[:：]\s*[《「“]?([^》」”]+)[》」”]?$/);
         if (mn) { novel = mn[1].trim(); continue; }
-        const mt = s.match(/^(?:主题|公共标签|讨论主题)\s*[:：]\s*(.+)$/);
+        const mt = sSimp.match(/^(?:主题|公共标签|讨论主题)\s*[:：]\s*(.+)$/);
         if (mt && !secCat) { mt[1].split(/[,，、\s]+/).map(x => x.replace(/^#/, '')).filter(Boolean).forEach(t => { if (!sharedTags.includes(t)) sharedTags.push(t); }); continue; }
+        if (!seenFirst && !novel) { const bt = extractBookTitle(s); if (bt) novel = bt; }
+        if (!seenFirst && !cur) {
+          if (!s) continue;
+          if (DOC_TITLE_RE.test(sSimp) || AI_PREAMBLE_RE.test(sSimp)) continue;
+        }
+        const mdot = s.match(DOT_CAT_RE);
+        if (mdot) {
+          const m = mapSecCat(mdot[1]);
+          if (m) {
+            flush(); seenFirst = true;
+            const subTopic = mdot[2].trim().replace(/^\*+|\*+$/g, '');
+            cur = { cat: m.cat, secTag: m.extra, subTag: subTopic.length <= 12 ? subTopic : null, title: subTopic, awaitHeadline: true, lines: [] };
+            continue;
+          }
+        }
         const mh2 = s.match(/^#{1,2}\s+(.+)$/);
-        if (mh2) { const m = mapSecCat(mh2[1]); if (m) { flush(); secCat = m.cat; secTag = m.extra; continue; } }
+        if (mh2) { const m = mapSecCat(mh2[1]); if (m) { flush(); seenFirst = true; secCat = m.cat; secTag = m.extra; continue; } }
         const mh3 = s.match(/^#{3,4}\s+(.+)$/);
-        if (mh3) { flush(); cur = { cat: secCat || '点子', secTag, title: mh3[1].trim(), lines: [] }; continue; }
+        if (mh3) { flush(); seenFirst = true; const st = mh3[1].trim().replace(/^\*+|\*+$/g, ''); const m = mapSecCat(st); cur = { cat: secCat || m?.cat || '', secTag: secTag || m?.extra || null, title: st, lines: [] }; continue; }
         const mbr = s.match(/^(?:[-*•]\s*|\d+[.、)）]\s*)?[【\[]([^】\]]+)[】\]]\s*[:：]?\s*(.*)$/);
-        if (mbr) { const m = mapSecCat(mbr[1]); if (m) { flush(); cur = { cat: m.cat, secTag: m.extra, title: '', lines: mbr[2] ? [mbr[2].trim()] : [] }; continue; } }
+        if (mbr) { const m = mapSecCat(mbr[1]); if (m) { flush(); seenFirst = true; cur = { cat: m.cat, secTag: m.extra, title: '', lines: mbr[2] ? [mbr[2].trim()] : [] }; continue; } }
+        if (cnHits >= 2) {
+          const mcn = s.match(CN_NUM_RE);
+          if (mcn) { flush(); seenFirst = true; const st = mcn[1].trim().replace(/^\*+|\*+$/g, ''); const m = mapSecCat(st); cur = { cat: secCat || m?.cat || '', secTag: secTag || m?.extra || null, title: st, lines: [] }; continue; }
+        }
+        if (arHits >= 3 && dotHits < 2 && cnHits < 2 && mdHits < 2) {
+          const mar = s.match(ARABIC_NUM_RE);
+          if (mar) { flush(); seenFirst = true; const st = mar[1].trim().replace(/^\*+|\*+$/g, ''); const m = mapSecCat(st); cur = { cat: secCat || m?.cat || '', secTag: secTag || m?.extra || null, title: st, lines: [] }; continue; }
+        }
         if (!s) { if (cur && cur.lines.length && cur.lines[cur.lines.length - 1] !== '') cur.lines.push(''); continue; }
+        if (cur && cur.awaitHeadline) {
+          cur.awaitHeadline = false;
+          if (s.length <= 26 && !/[。！？!?]/.test(s)) { cur.title = s; continue; }
+        }
         if (!cur) cur = { cat: secCat || '', secTag, title: '', lines: [s] };
         else cur.lines.push(s);
       }
