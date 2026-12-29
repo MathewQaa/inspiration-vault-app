@@ -347,9 +347,61 @@
     }
     .toast {
       position: fixed; top: calc(68px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      background: var(--text); color: var(--bg); padding: 9px 18px; border-radius: 999px;
+      background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px;
       font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
-      display: none; z-index: 260; white-space: nowrap;
+      display: none; align-items: center; gap: 10px; z-index: 260; white-space: nowrap;
+    }
+    .toast-undo {
+      border: none; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .card.used { opacity: 0.72; }
+    .status-badge {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent-bright);
+    }
+    .status-badge.used { background: var(--surface); color: var(--muted); }
+    .split-preview {
+      display: none; flex-direction: column; gap: 7px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 12px; max-height: 220px; overflow-y: auto;
+    }
+    .split-preview.show { display: flex; }
+    .split-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted); padding-bottom: 2px;
+    }
+    .split-toggle {
+      border: none; background: transparent; color: var(--accent-bright);
+      font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; padding: 0;
+    }
+    .split-row {
+      display: flex; align-items: center; gap: 7px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 7px 9px; font-size: 12.5px;
+    }
+    .split-cat {
+      border: none; background: var(--accent-soft); color: var(--text); font-size: 11.5px;
+      font-weight: 600; padding: 3px 8px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .split-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .split-mini-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-size: 11px; padding: 2px 7px; border-radius: 999px; cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .split-mini-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .dup-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(244, 200, 91, 0.12); border: 1px solid rgba(244, 200, 91, 0.35);
+      border-radius: 12px; padding: 8px 11px; font-size: 12px; color: var(--text);
+    }
+    .dup-banner.show { display: flex; }
+    .trash-box {
+      border-top: 1px solid var(--border); padding-top: 12px; margin-top: 2px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .trash-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border-radius: 12px; padding: 8px 10px; font-size: 12.5px;
     }
 
     @media (max-width: 640px) {
@@ -378,6 +430,9 @@
         <span class="brand-title">Muse</span>
       </div>
       <div class="hdr-right">
+        <button class="icon-btn" id="btnExport" aria-label="复制作品设定集喂给 AI" title="复制当前作品设定集（喂给豆包/Gemini）">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
         <button class="icon-btn" id="btnTheme" aria-label="切换深浅主题" title="切换深浅主题">
           <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
@@ -467,7 +522,10 @@
       </div>
 
       <div class="pills" id="composerCats"></div>
+      <div class="pills" id="composerStatus"></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;" id="composerTagsPicker"></div>
+      <div class="split-preview" id="splitPreview"></div>
+      <div class="dup-banner" id="dupBanner"></div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;">
         <span id="autoHint" style="font-size:12px;color:var(--accent-bright);"></span>
@@ -498,6 +556,7 @@
         </div>
       </div>
       <div class="reader-body" id="readerBody"></div>
+      <div class="pills" id="readerStatus"></div>
       <div class="card-tags" id="readerTags"></div>
       <div style="font-size:11.5px;color:var(--muted);" id="readerTime"></div>
     </div>
@@ -538,6 +597,7 @@
       <input class="mini-input" id="cfgRepo" placeholder="MathewQaa/inspiration-vault-data" />
       <input class="mini-input" id="cfgToken" type="password" placeholder="GitHub Token (repo 权限)" />
       <button class="primary-btn" id="btnSaveCfg">保存并同步</button>
+      <div class="trash-box" id="trashBox"></div>
     </div>
   </div>
 
@@ -616,12 +676,72 @@
       items: [], novels: [], customTags: [], sha: null, dirty: false,
       cfg: { repo: 'MathewQaa/inspiration-vault-data', token: '' },
       category: '全部', novel: '', tag: '', q: '', view: 'grid',
-      composerCat: '', selectedTags: [], editingId: null, readingId: null,
+      composerCat: '', composerStatus: '萌芽', selectedTags: [], editingId: null, readingId: null,
+      splitDraft: null, splitDisabled: false,
       novelTarget: 'composer', rec: null, recording: false,
     };
+    const STATUSES = ['萌芽', '深化', '已用'];
+    const activeItems = () => state.items.filter(i => !i.deleted_at);
+    const trashedItems = () => state.items.filter(i => Boolean(i.deleted_at));
 
     const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2300); }
+    function toast(m, undoFn = null) {
+      const e = document.getElementById('toast');
+      e.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = m;
+      e.appendChild(span);
+      if (typeof undoFn === 'function') {
+        const btn = document.createElement('button');
+        btn.className = 'toast-undo';
+        btn.textContent = '撤销';
+        btn.onclick = () => { clearTimeout(e._t); e.style.display = 'none'; undoFn(); };
+        e.appendChild(btn);
+      }
+      e.style.display = 'flex';
+      clearTimeout(e._t);
+      e._t = setTimeout(() => e.style.display = 'none', undoFn ? 5000 : 2300);
+    }
+
+    function bigrams(str) {
+      const s = toSimp(str).replace(/[\s\p{P}]/gu, '').toLowerCase();
+      const set = new Set();
+      for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+      return set;
+    }
+    function textSimilarity(a, b) {
+      const sa = bigrams(a), sb = bigrams(b);
+      if (!sa.size || !sb.size) return 0;
+      let inter = 0;
+      sa.forEach(x => { if (sb.has(x)) inter++; });
+      return inter / (sa.size + sb.size - inter);
+    }
+    function findSimilarItem(content, novel = '', excludeId = null) {
+      const c = String(content || '').trim();
+      if (c.length < 10) return null;
+      const firstLine = toSimp(c.split('\n')[0]).trim();
+      let best = null, bestScore = 0;
+      for (const it of activeItems()) {
+        if (it.id === excludeId) continue;
+        if (novel && it.novel && toSimp(novel) !== toSimp(it.novel)) continue;
+        const tSim = firstLine && firstLine.length >= 4 && toSimp(it.title || '') === firstLine ? 0.85 : 0;
+        const score = Math.max(tSim, textSimilarity(c, it.content || ''));
+        if (score >= 0.52 && score > bestScore) { bestScore = score; best = it; }
+      }
+      return best ? { item: best, score: bestScore } : null;
+    }
+    function mergeIntoItem(targetId, newContent, newTags = [], newNovel = '') {
+      const it = state.items.find(x => x.id === targetId);
+      if (!it) return false;
+      const add = String(newContent || '').trim();
+      if (add && !toSimp(it.content || '').includes(toSimp(add).slice(0, 24))) {
+        it.content = `${it.content}\n\n${add}`;
+      }
+      it.tags = Array.from(new Set([...(it.tags || []), ...newTags].filter(Boolean)));
+      if (!it.novel && newNovel) it.novel = newNovel;
+      it.updated_at = new Date().toISOString().slice(0, 19);
+      return true;
+    }
     const u2b = s => { let b = ''; new TextEncoder().encode(s).forEach(x => b += String.fromCharCode(x)); return btoa(b); };
     const b2u = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')), c => c.charCodeAt(0)));
 
@@ -676,12 +796,12 @@
 
     function allNovels() {
       const s = new Set(state.novels.filter(Boolean));
-      state.items.forEach(i => { if (i.novel) s.add(i.novel); });
+      activeItems().forEach(i => { if (i.novel) s.add(i.novel); });
       return Array.from(s).sort();
     }
     function allAvailableTags() {
       const freq = {};
-      state.items.forEach(i => (i.tags || []).forEach(t => { if (t) freq[t] = (freq[t] || 0) + 1; }));
+      activeItems().forEach(i => (i.tags || []).forEach(t => { if (t) freq[t] = (freq[t] || 0) + 1; }));
       const fromItems = Object.entries(freq).sort((a, b) => b[1] - a[1]).map(x => x[0]);
       return Array.from(new Set([...state.customTags, ...fromItems, ...PRESET_TAGS]));
     }
@@ -836,13 +956,13 @@
     // Rendering Feed
     function filtered() {
       const q = state.q.trim().toLowerCase();
-      return state.items.filter(i => {
+      return activeItems().filter(i => {
         if (state.category !== '全部' && i.category !== state.category) return false;
         if (state.novel && (i.novel||'') !== state.novel) return false;
         if (state.tag && !(i.tags||[]).includes(state.tag)) return false;
-        if (q && ![i.title,i.content,i.novel,i.category,...(i.tags||[])].join(' ').toLowerCase().includes(q)) return false;
+        if (q && ![i.title,i.content,i.novel,i.category,i.status,...(i.tags||[])].join(' ').toLowerCase().includes(q)) return false;
         return true;
-      }).sort((a,b) => (!!b.pinned - !!a.pinned) || (b.updated_at||'').localeCompare(a.updated_at||''));
+      }).sort((a,b) => (!!b.pinned - !!a.pinned) || ((a.status === '已用') - (b.status === '已用')) || (b.updated_at||'').localeCompare(a.updated_at||''));
     }
 
     function cardHtml(i) {
@@ -852,13 +972,16 @@
       const heading = hasSeparateTitle ? lines[0] : (i.title || lines[0].slice(0, 26));
       const bodyText = hasSeparateTitle ? lines.slice(1).join('\n').trim() : i.content;
       const isLong = String(i.content || '').length > 120 || lines.length > 4;
+      const st = i.status || '萌芽';
+      const stBadge = st === '萌芽' ? '' : `<span class="status-badge ${st === '已用' ? 'used' : ''}">${esc(st)}</span>`;
       return `
-        <article class="card" onclick="openReader('${i.id}')">
+        <article class="card ${st === '已用' ? 'used' : ''}" onclick="openReader('${i.id}')">
           <div class="card-hd">
             <div class="card-meta">
               <span class="dot" style="background:${col}"></span>
               <span>${esc(i.category)}</span>
               ${i.novel ? `<span style="opacity:.75;">· ${esc(i.novel)}</span>` : ''}
+              ${stBadge}
             </div>
             <div class="card-acts">
               ${i.pinned ? `<span class="pin-icon" title="已置顶"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>` : ''}
@@ -876,9 +999,10 @@
     }
 
     function render() {
-      const cnt = { '全部': state.items.length }; CATS.forEach(c => cnt[c] = 0);
+      const live = activeItems();
+      const cnt = { '全部': live.length }; CATS.forEach(c => cnt[c] = 0);
       const tmap = {};
-      state.items.forEach(i => {
+      live.forEach(i => {
         cnt[i.category] = (cnt[i.category]||0)+1;
         (i.tags||[]).forEach(t => tmap[t] = (tmap[t]||0)+1);
       });
@@ -938,23 +1062,110 @@
       state.selectedTags = state.selectedTags.includes(t) ? state.selectedTags.filter(x => x !== t) : [...state.selectedTags, t];
       renderComposerTags();
     };
-    function updateHint() {
+    function renderComposerStatus() {
+      const el = document.getElementById('composerStatus');
+      el.innerHTML = STATUSES.map(st => `<button class="pill ${state.composerStatus===st?'active':''}" type="button" data-s="${st}">${st}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.onclick = () => { state.composerStatus = b.dataset.s; renderComposerStatus(); });
+    }
+    function renderSplitPreview() {
+      const box = document.getElementById('splitPreview');
+      const dupEl = document.getElementById('dupBanner');
+      const raw = document.getElementById('inputContent').value.trim();
+      if (state.editingId || !raw) {
+        state.splitDraft = null;
+        box.classList.remove('show'); dupEl.classList.remove('show');
+        return;
+      }
+      if (!state.splitDisabled && state.splitDraft && state.splitDraft.length >= 2) {
+        dupEl.classList.remove('show');
+        box.innerHTML = `
+          <div class="split-hd">
+            <span>拆分预览（点击分类可微调）</span>
+            <button type="button" class="split-toggle" onclick="toggleSplitMode(true)">改为单条保存</button>
+          </div>
+          ${state.splitDraft.map((m, idx) => {
+            const sim = findSimilarItem(m.content, m.novel);
+            return `<div class="split-row">
+              <button type="button" class="split-cat" onclick="cycleSplitCat(${idx})">${esc(m.category)}</button>
+              <span class="split-title" title="${esc(m.title)}">${esc(m.title)}</span>
+              ${sim ? `<span style="font-size:10.5px;color:var(--warn);flex-shrink:0;">似旧卡</span>` : ''}
+              ${idx > 0 ? `<button type="button" class="split-mini-btn" onclick="mergeSplitUp(${idx})">↑合并</button>` : ''}
+            </div>`;
+          }).join('')}
+        `;
+        box.classList.add('show');
+      } else {
+        if (state.splitDisabled && trySplitComplexText(raw)) {
+          box.innerHTML = `<div class="split-hd"><span>已切换为单条保存</span><button type="button" class="split-toggle" onclick="toggleSplitMode(false)">恢复自动拆分</button></div>`;
+          box.classList.add('show');
+        } else {
+          box.classList.remove('show');
+        }
+        const sim = findSimilarItem(raw, document.getElementById('inputNovel').value);
+        if (sim) {
+          dupEl.innerHTML = `
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">相似灵感：<strong>${esc(sim.item.title)}</strong></span>
+            <button type="button" class="split-mini-btn" style="color:var(--text);border-color:var(--warn);" onclick="mergeComposerInto('${sim.item.id}')">合并补充</button>
+          `;
+          dupEl.classList.add('show');
+        } else {
+          dupEl.classList.remove('show');
+        }
+      }
+    }
+    window.toggleSplitMode = (disable) => {
+      state.splitDisabled = disable;
+      if (!disable) state.splitDraft = trySplitComplexText(document.getElementById('inputContent').value.trim());
+      updateHint(false);
+    };
+    window.cycleSplitCat = (idx) => {
+      if (!state.splitDraft?.[idx]) return;
+      const cur = CATS.indexOf(state.splitDraft[idx].category);
+      state.splitDraft[idx].category = CATS[(cur + 1) % CATS.length];
+      renderSplitPreview();
+    };
+    window.mergeSplitUp = (idx) => {
+      if (!state.splitDraft || idx <= 0 || !state.splitDraft[idx]) return;
+      const prev = state.splitDraft[idx - 1], cur = state.splitDraft[idx];
+      prev.content = `${prev.content}\n\n${cur.content}`;
+      prev.tags = Array.from(new Set([...(prev.tags || []), ...(cur.tags || [])])).slice(0, 6);
+      state.splitDraft.splice(idx, 1);
+      if (state.splitDraft.length < 2) state.splitDisabled = true;
+      updateHint(false);
+    };
+    window.mergeComposerInto = (targetId) => {
+      const raw = document.getElementById('inputContent').value.trim();
+      if (!raw) return;
+      const tags = Array.from(new Set([...state.selectedTags, ...autoDetectTags(raw)]));
+      if (mergeIntoItem(targetId, raw, tags, document.getElementById('inputNovel').value)) {
+        composerModal.classList.remove('open');
+        saveLocal(true); render(); toast('已合并补充到已有灵感');
+        if (state.cfg.token) push(true);
+      }
+    };
+    function updateHint(recomputeSplit = true) {
       const t = document.getElementById('inputContent').value.trim();
-      const split = !state.editingId ? trySplitComplexText(t) : null;
-      document.getElementById('autoHint').textContent = split ? `将自动拆分为 ${split.length} 条灵感` : ((!t || state.composerCat) ? '' : `→ ${classify(t)}`);
+      if (recomputeSplit) state.splitDraft = (!state.editingId && !state.splitDisabled) ? trySplitComplexText(t) : null;
+      const count = (!state.splitDisabled && state.splitDraft && state.splitDraft.length >= 2) ? state.splitDraft.length : 0;
+      document.getElementById('autoHint').textContent = count ? `将拆分为 ${count} 条灵感` : ((!t || state.composerCat) ? '' : `→ ${classify(t)}`);
       renderComposerTags();
+      renderSplitPreview();
     }
 
     function openComposer(prefill = '') {
       state.editingId = null;
       state.composerCat = '';
+      state.composerStatus = '萌芽';
       state.selectedTags = [];
+      state.splitDraft = null;
+      state.splitDisabled = false;
       document.getElementById('composerHeading').textContent = '新建灵感';
       document.getElementById('btnSave').textContent = '存入灵感';
       document.getElementById('inputContent').value = prefill;
       fillComposerNovels(state.novel || '');
       renderComposerCats();
-      updateHint();
+      renderComposerStatus();
+      updateHint(true);
       composerModal.classList.add('open');
       setTimeout(() => document.getElementById('inputContent').focus(), 80);
     }
@@ -964,13 +1175,17 @@
       document.getElementById('readerModal').classList.remove('open');
       state.editingId = id;
       state.composerCat = item.category || '点子';
+      state.composerStatus = item.status || '萌芽';
       state.selectedTags = [...(item.tags || [])];
+      state.splitDraft = null;
+      state.splitDisabled = false;
       document.getElementById('composerHeading').textContent = '编辑灵感';
       document.getElementById('btnSave').textContent = '保存修改';
       document.getElementById('inputContent').value = item.content || '';
       fillComposerNovels(item.novel || '');
       renderComposerCats();
-      updateHint();
+      renderComposerStatus();
+      updateHint(true);
       composerModal.classList.add('open');
     };
 
@@ -983,11 +1198,37 @@
       const col = CAT_COL[item.category] || 'var(--accent)';
       document.getElementById('readerMeta').innerHTML = `<span class="dot" style="background:${col}"></span><strong>${esc(item.category)}</strong>${item.novel ? `<span style="color:var(--muted);">· ${esc(item.novel)}</span>` : ''}`;
       document.getElementById('readerBody').textContent = item.content || '';
+      const curStatus = item.status || '萌芽';
+      const rs = document.getElementById('readerStatus');
+      rs.innerHTML = STATUSES.map(st => `<button class="pill ${curStatus===st?'active':''}" type="button" onclick="setItemStatus('${item.id}','${st}')">${st}</button>`).join('');
       document.getElementById('readerTags').innerHTML = (item.tags || []).map(t => `<span class="ctag" onclick="readerModal.classList.remove('open');toggleTag('${esc(t)}')">#${esc(t)}</span>`).join('');
       document.getElementById('readerTime').textContent = (item.updated_at || item.created_at || '').replace('T', ' ');
       document.getElementById('btnReaderPin').style.color = item.pinned ? 'var(--gold)' : 'var(--muted)';
       readerModal.classList.add('open');
     };
+    window.setItemStatus = (id, st) => {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      item.status = st;
+      item.updated_at = new Date().toISOString().slice(0, 19);
+      saveLocal(true); render(); openReader(id);
+      if (state.cfg.token) push(true);
+    };
+    function softDeleteItem(id) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      const now = new Date().toISOString().slice(0, 19);
+      item.deleted_at = now;
+      item.updated_at = now;
+      saveLocal(true); render();
+      if (state.cfg.token) push(true);
+      toast('已移入回收站', () => {
+        delete item.deleted_at;
+        item.updated_at = new Date().toISOString().slice(0, 19);
+        saveLocal(true); render(); toast('已恢复灵感');
+        if (state.cfg.token) push(true);
+      });
+    }
     readerModal.onclick = e => { if (e.target === readerModal) readerModal.classList.remove('open'); };
     document.getElementById('btnReaderCopy').onclick = async () => {
       const item = state.items.find(x => x.id === state.readingId);
@@ -995,15 +1236,14 @@
     };
     document.getElementById('btnReaderPin').onclick = () => {
       const item = state.items.find(x => x.id === state.readingId);
-      if (item) { item.pinned = !item.pinned; saveLocal(true); render(); openReader(item.id); if (state.cfg.token) push(true); }
+      if (item) { item.pinned = !item.pinned; item.updated_at = new Date().toISOString().slice(0, 19); saveLocal(true); render(); openReader(item.id); if (state.cfg.token) push(true); }
     };
     document.getElementById('btnReaderEdit').onclick = () => { if (state.readingId) openEdit(state.readingId); };
     document.getElementById('btnReaderDel').onclick = () => {
       if (!state.readingId) return;
-      state.items = state.items.filter(x => x.id !== state.readingId);
+      const id = state.readingId;
       readerModal.classList.remove('open');
-      saveLocal(true); render(); toast('已删除');
-      if (state.cfg.token) push(true);
+      softDeleteItem(id);
     };
 
     // Add / Voice Commands / Save
@@ -1019,7 +1259,7 @@
         title: c.split('\n')[0].slice(0, 28),
         content: c, category: cat,
         novel: explicitNovel || document.getElementById('inputNovel').value || '',
-        status: '萌芽', tags, pinned: false, created_at: now, updated_at: now
+        status: state.composerStatus || '萌芽', tags, pinned: false, created_at: now, updated_at: now
       });
       if (!silent) { saveLocal(true); render(); toast(`已归入「${cat}」`); if (state.cfg.token) push(true); }
       return true;
@@ -1028,8 +1268,9 @@
     function findByVoice(kw) {
       const k = String(kw || '').replace(/[「」《》“”"'\s]/g, '').trim().toLowerCase();
       if (!k) return null;
-      if (/^(刚才|最新|上一条|最后一条|这条|那条)$/.test(k)) return state.items[0] || null;
-      return state.items.find(i => [i.title, i.content, i.novel, ...(i.tags || [])].join(' ').toLowerCase().includes(k)) || null;
+      const live = activeItems();
+      if (/^(刚才|最新|上一条|最后一条|这条|那条)$/.test(k)) return live[0] || null;
+      return live.find(i => [i.title, i.content, i.novel, ...(i.tags || [])].join(' ').toLowerCase().includes(k)) || null;
     }
     function tryVoiceCommand(raw) {
       const text = String(raw || '').trim().replace(/[。！!？?]$/, '');
@@ -1038,9 +1279,7 @@
       if (mDel) {
         const target = findByVoice(mDel[1]);
         if (!target) { toast(`没找到「${mDel[1]}」`); return true; }
-        state.items = state.items.filter(x => x.id !== target.id);
-        saveLocal(true); render(); toast(`已删除「${target.title.slice(0, 10)}」`);
-        if (state.cfg.token) push(true); return true;
+        softDeleteItem(target.id); return true;
       }
       const mTag = text.match(/^(?:帮我)?(?:给|为)(.+?)(?:加上|添加|打上|加)(?:标签)?\s*(.+)$/);
       if (mTag) {
@@ -1077,6 +1316,7 @@
           item.content = raw;
           item.title = raw.split('\n')[0].slice(0, 28);
           item.category = state.composerCat || item.category;
+          item.status = state.composerStatus || item.status || '萌芽';
           item.novel = document.getElementById('inputNovel').value;
           item.tags = [...state.selectedTags];
           item.updated_at = new Date().toISOString().slice(0, 19);
@@ -1089,7 +1329,7 @@
 
       if (tryVoiceCommand(raw)) { composerModal.classList.remove('open'); return; }
 
-      const multi = trySplitComplexText(raw);
+      const multi = (!state.splitDisabled && state.splitDraft && state.splitDraft.length >= 2) ? state.splitDraft : null;
       if (multi) {
         multi.slice().reverse().forEach(m => addItem(m.content, m.tags, m.category, m.novel, true));
         saveLocal(true); render(); composerModal.classList.remove('open');
@@ -1251,8 +1491,71 @@
     });
     document.getElementById('btnSync').onclick = () => { if (!state.cfg.token) openCfg(); else if (state.dirty) push(); else pull(); };
 
+    // Export Book Bible / Filtered Context for AI (Doubao / Gemini)
+    document.getElementById('btnExport').onclick = async () => {
+      const list = filtered();
+      if (!list.length) { toast('当前没有可导出的灵感'); return; }
+      const order = ['设定', '人物', '剧情', '金句', '名字', '点子'];
+      const header = state.novel ? `# 《${state.novel}》灵感与设定集` : '# Muse 灵感集';
+      const sections = [header];
+      order.forEach(cat => {
+        const sub = list.filter(i => i.category === cat);
+        if (!sub.length) return;
+        sections.push(`\n## ${cat}`);
+        sub.forEach(it => {
+          const tags = (it.tags || []).filter(t => t !== 'Gemini' && t !== '豆包').map(t => `#${t}`).join(' ');
+          sections.push(`### ${it.title}${tags ? ` (${tags})` : ''}\n${it.content}`);
+        });
+      });
+      const md = sections.join('\n\n');
+      try {
+        await navigator.clipboard.writeText(md);
+        toast(state.novel ? `已复制《${state.novel}》设定集（${list.length} 条）` : `已复制当前灵感集（${list.length} 条）`);
+      } catch {
+        toast('复制失败，请检查剪贴板权限');
+      }
+    };
+
     const cfgModal = document.getElementById('settingsModal');
-    function openCfg() { document.getElementById('cfgRepo').value = state.cfg.repo; document.getElementById('cfgToken').value = state.cfg.token; cfgModal.classList.add('open'); }
+    function renderTrashBox() {
+      const box = document.getElementById('trashBox');
+      const trashed = trashedItems();
+      if (!trashed.length) {
+        box.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">回收站为空</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;">
+          <span>回收站（${trashed.length}）</span>
+          <button type="button" class="split-mini-btn" style="color:var(--danger);" onclick="emptyTrash()">彻底清空</button>
+        </div>
+        ${trashed.slice(0, 8).map(t => `
+          <div class="trash-row">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${esc(t.title || t.content.slice(0, 20))}</span>
+            <button type="button" class="split-mini-btn" onclick="restoreItem('${t.id}')">恢复</button>
+          </div>
+        `).join('')}
+      `;
+    }
+    window.restoreItem = (id) => {
+      const it = state.items.find(x => x.id === id);
+      if (!it) return;
+      delete it.deleted_at;
+      it.updated_at = new Date().toISOString().slice(0, 19);
+      saveLocal(true); render(); renderTrashBox(); toast('已恢复灵感');
+      if (state.cfg.token) push(true);
+    };
+    window.emptyTrash = () => {
+      state.items = activeItems();
+      saveLocal(true); render(); renderTrashBox(); toast('已清空回收站');
+      if (state.cfg.token) push(true);
+    };
+    function openCfg() {
+      document.getElementById('cfgRepo').value = state.cfg.repo;
+      document.getElementById('cfgToken').value = state.cfg.token;
+      renderTrashBox();
+      cfgModal.classList.add('open');
+    }
     document.getElementById('btnSettings').onclick = openCfg;
     document.getElementById('btnCloseCfg').onclick = () => cfgModal.classList.remove('open');
     cfgModal.onclick = e => { if (e.target === cfgModal) cfgModal.classList.remove('open'); };
@@ -1262,6 +1565,10 @@
       cfgModal.classList.remove('open');
       await pull();
     };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
 
     applyTheme(localStorage.getItem(LS_THEME));
     loadLocal();
